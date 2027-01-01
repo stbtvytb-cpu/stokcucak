@@ -1,6 +1,10 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.clickable
+import com.example.ui.theme.Tactile3dButton
+import com.example.ui.theme.Tactile3dIconTile
+import com.example.ui.theme.Tactile3dPillBadge
+import com.example.ui.theme.VividTone
 import com.example.ui.theme.fluentCardBorder
 import com.example.ui.theme.fluentCardContainerColor
 import com.example.ui.theme.fluentCardShape
@@ -8,6 +12,7 @@ import com.example.ui.theme.fluentControlShape
 import com.example.ui.theme.fluentGlassAlpha
 import com.example.ui.theme.glassBlur
 import com.example.ui.theme.isDarkAppTheme
+import com.example.ui.theme.tactile3dHeroSurface
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -131,24 +136,14 @@ fun ProductionScreen(
                         )
                         if (finishedItems.isNotEmpty()) {
                             val badgeShape = fluentControlShape(defaultRadius = 10.dp, fluentRadius = 4.dp)
-                            val isDark = isDarkAppTheme()
-                            Surface(
+                            Tactile3dPillBadge(
+                                tone = VividTone.VIOLET,
                                 shape = badgeShape,
-                                color = if (isDark) {
-                                    fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.72f)
-                                } else {
-                                    fluentGlassAlpha(MaterialTheme.colorScheme.primaryContainer, 0.78f)
-                                },
-                                modifier = Modifier.glassBlur(shape = badgeShape),
                             ) {
                                 Text(
                                     text = "${finishedItems.size} item",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = if (isDark) {
-                                        MaterialTheme.colorScheme.onSurface
-                                    } else {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    },
+                                    fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                 )
                             }
@@ -157,57 +152,66 @@ fun ProductionScreen(
                 }
 
                 item {
-                    val calcShape = fluentCardShape(defaultRadius = 18.dp, fluentRadius = 8.dp)
-                    Surface(
-                        shape = calcShape,
-                        color = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        border = fluentCardBorder(),
+                    val calcShape = fluentCardShape(defaultRadius = 20.dp, fluentRadius = 8.dp)
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .glassBlur(shape = calcShape)
+                            .tactile3dHeroSurface(
+                                tone = VividTone.INDIGO,
+                                shape = calcShape,
+                                elevation = 10.dp,
+                            )
                             .testTag("production_calculated_stock_card"),
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                                .padding(horizontal = 16.dp, vertical = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            Tactile3dIconTile(
+                                tone = VividTone.AMBER,
+                                size = 44.dp,
+                                shape = RoundedCornerShape(13.dp),
+                                elevation = 6.dp,
+                                iconRes = R.drawable.ic_flat_production,
+                                iconSize = 24.dp,
+                            )
                             Column(
                                 modifier = Modifier.weight(1f),
                                 verticalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
                                 Text(
                                     text = "Estimasi Stok Bahan Jadi",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
                                 )
                                 Text(
                                     text = "Dari ${formatKgValue(totalRawKg)} kg bahan baku (0,8 kg → 1 kg)",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = Color.White.copy(alpha = 0.88f),
                                 )
                             }
-                            Spacer(Modifier.width(12.dp))
-                            Text(
-                                text = formatKgDecimal(calculatedFinishedKg),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = if (totalRawKg > 1e-6) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.error
-                                },
-                            )
+                            Tactile3dPillBadge(
+                                tone = if (totalRawKg > 1e-6) VividTone.EMERALD else VividTone.CORAL,
+                                shape = fluentControlShape(defaultRadius = 12.dp),
+                            ) {
+                                Text(
+                                    text = formatKgDecimal(calculatedFinishedKg),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                )
+                            }
                         }
                     }
                 }
 
                 if (finishedItems.isEmpty()) {
                     item {
-                        val emptyCardShape = fluentCardShape(defaultRadius = 20.dp, fluentRadius = 8.dp)
+                        val emptyCardShape = fluentCardShape(defaultRadius = 22.dp, fluentRadius = 8.dp)
                         Card(
                             shape = emptyCardShape,
                             colors = CardDefaults.cardColors(
@@ -226,24 +230,18 @@ fun ProductionScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
-                                Surface(
+                                Tactile3dIconTile(
+                                    tone = VividTone.VIOLET,
+                                    size = 64.dp,
                                     shape = CircleShape,
-                                    color = fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.56f),
-                                    modifier = Modifier.size(58.dp),
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            painter = painterResource(id = R.drawable.ic_flat_production),
-                                            contentDescription = null,
-                                            tint = Color.Unspecified,
-                                            modifier = Modifier.size(34.dp),
-                                        )
-                                    }
-                                }
+                                    elevation = 10.dp,
+                                    iconRes = R.drawable.ic_flat_production,
+                                    iconSize = 34.dp,
+                                )
                                 Text(
                                     text = "Belum Ada Bahan Jadi",
                                     style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
+                                    fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center,
                                 )
                                 Text(
@@ -252,8 +250,9 @@ fun ProductionScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center,
                                 )
-                                Button(
+                                Tactile3dButton(
                                     onClick = { showInputSheet = true },
+                                    tone = VividTone.EMERALD,
                                     shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -266,15 +265,20 @@ fun ProductionScreen(
                                         modifier = Modifier.size(18.dp),
                                     )
                                     Spacer(Modifier.width(8.dp))
-                                    Text("Tambah Bahan Jadi")
+                                    Text(
+                                        text = "Tambah Bahan Jadi",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                    )
                                 }
                             }
                         }
                     }
                 } else {
                     item {
-                        Button(
+                        Tactile3dButton(
                             onClick = { showInputSheet = true },
+                            tone = VividTone.EMERALD,
                             shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -287,7 +291,11 @@ fun ProductionScreen(
                                 modifier = Modifier.size(18.dp),
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text("Tambah Bahan Jadi")
+                            Text(
+                                text = "Tambah Bahan Jadi",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                            )
                         }
                     }
 
@@ -295,13 +303,14 @@ fun ProductionScreen(
                         Text(
                             text = "Daftar Bahan Jadi",
                             style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.padding(top = 4.dp, start = 4.dp),
                         )
                     }
 
                     items(finishedItems, key = { it.id }) { item ->
-                        val itemCardShape = fluentCardShape(defaultRadius = 16.dp, fluentRadius = 8.dp)
+                        val itemCardShape = fluentCardShape(defaultRadius = 18.dp, fluentRadius = 8.dp)
                         Card(
                             shape = itemCardShape,
                             colors = CardDefaults.cardColors(
@@ -318,9 +327,17 @@ fun ProductionScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 16.dp, vertical = 14.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
+                                Tactile3dIconTile(
+                                    tone = VividTone.TEAL,
+                                    size = 42.dp,
+                                    shape = RoundedCornerShape(13.dp),
+                                    elevation = 5.dp,
+                                    iconRes = R.drawable.ic_flat_production,
+                                    iconSize = 24.dp,
+                                )
                                 Column(
                                     modifier = Modifier.weight(1f),
                                     verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -342,13 +359,17 @@ fun ProductionScreen(
                                         },
                                     )
                                 }
-                                Spacer(Modifier.width(12.dp))
-                                Text(
-                                    text = formatRupiah(item.price),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
+                                Tactile3dPillBadge(
+                                    tone = VividTone.ROYAL_BLUE,
+                                    shape = fluentControlShape(defaultRadius = 10.dp),
+                                ) {
+                                    Text(
+                                        text = formatRupiah(item.price),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                    )
+                                }
                             }
                         }
                     }

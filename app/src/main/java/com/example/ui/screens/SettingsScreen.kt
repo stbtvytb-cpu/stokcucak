@@ -87,12 +87,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.border
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
@@ -133,6 +136,9 @@ import com.example.ui.theme.ForestPrimary
 import com.example.ui.theme.WarmBackground
 import com.example.ui.theme.WarmSurfaceContainer
 import com.example.ui.theme.LocalInsideOverlayWindow
+import com.example.ui.theme.Tactile3dButton
+import com.example.ui.theme.Tactile3dIconTile
+import com.example.ui.theme.VividTone
 import com.example.ui.theme.clearOnPress
 import com.example.ui.theme.fluentCardBorder
 import com.example.ui.theme.fluentCardContainerColor
@@ -143,13 +149,14 @@ import com.example.ui.theme.fluentDialogContainerColor
 import com.example.ui.theme.fluentDialogElevation
 import com.example.ui.theme.fluentDialogShape
 import com.example.ui.theme.fluentGlassAlpha
-import com.example.ui.theme.glassBlur
 import com.example.ui.theme.glassTextFieldColors
 import com.example.ui.theme.isDarkAppTheme
 import com.example.ui.theme.gradientColorsFor
 import com.example.ui.theme.gradientGlowColorFor
 import com.example.ui.theme.imageDrawableFor
 import com.example.ui.theme.resolveManualPrimaryPair
+import com.example.ui.theme.tactile3dSurface
+import com.example.ui.theme.vividPaletteFor
 import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -339,13 +346,16 @@ private fun SettingsMainMenu(
             Card(
                 shape = profileCardShape,
                 colors = CardDefaults.cardColors(
-                    containerColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+                    containerColor = Color.Transparent,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                 ),
-                border = fluentCardBorder(),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .glassBlur(shape = profileCardShape)
+                    .tactile3dSurface(
+                        shape = profileCardShape,
+                        elevation = 10.dp,
+                        accentGlow = vividPaletteFor(VividTone.ROYAL_BLUE).glow,
+                    )
                     .clickable(onClick = onOpenProfile)
                     .testTag("settings_profile_card"),
             ) {
@@ -396,16 +406,16 @@ private fun SettingsMainMenu(
             Card(
                 shape = menuCardShape,
                 colors = CardDefaults.cardColors(
-                    containerColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+                    containerColor = Color.Transparent,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                 ),
-                border = fluentCardBorder(),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .glassBlur(shape = menuCardShape),
+                    .tactile3dSurface(shape = menuCardShape, elevation = 8.dp),
             ) {
                 Column {
                     SettingsMenuRow(
+                        tone = VividTone.ROYAL_BLUE,
                         iconRes = R.drawable.ic_flat_account,
                         title = "Akun & Sinkronisasi",
                         subtitle = when {
@@ -422,6 +432,7 @@ private fun SettingsMainMenu(
                         color = MaterialTheme.colorScheme.outlineVariant,
                     )
                     SettingsMenuRow(
+                        tone = VividTone.VIOLET,
                         iconRes = R.drawable.ic_flat_palette,
                         title = "Tampilan & Tema",
                         subtitle = when (settings.themeMode) {
@@ -442,6 +453,7 @@ private fun SettingsMainMenu(
                         color = MaterialTheme.colorScheme.outlineVariant,
                     )
                     SettingsMenuRow(
+                        tone = VividTone.TEAL,
                         iconRes = R.drawable.ic_flat_scale,
                         title = "Satuan Sak",
                         subtitle = if (settings.useSackUnit) {
@@ -457,6 +469,7 @@ private fun SettingsMainMenu(
                         color = MaterialTheme.colorScheme.outlineVariant,
                     )
                     SettingsMenuRow(
+                        tone = VividTone.AMBER,
                         iconRes = R.drawable.ic_flat_stock_adjust,
                         title = "Preferensi Inventaris",
                         subtitle = "Batas min. ${settings.defaultMinStock} • ${
@@ -470,6 +483,7 @@ private fun SettingsMainMenu(
                         color = MaterialTheme.colorScheme.outlineVariant,
                     )
                     SettingsMenuRow(
+                        tone = VividTone.INDIGO,
                         iconRes = R.drawable.ic_flat_storage,
                         title = "Data & Ekspor",
                         subtitle = "$itemsCount barang tercatat • Cadangan .stq & laporan",
@@ -481,6 +495,7 @@ private fun SettingsMainMenu(
                         color = MaterialTheme.colorScheme.outlineVariant,
                     )
                     SettingsMenuRow(
+                        tone = VividTone.OCEAN,
                         iconRes = R.drawable.ic_flat_info,
                         title = "Tentang StokKu",
                         subtitle = "Versi 1.0 • Informasi aplikasi",
@@ -495,6 +510,7 @@ private fun SettingsMainMenu(
 
 @Composable
 private fun SettingsMenuRow(
+    tone: VividTone,
     @DrawableRes iconRes: Int,
     title: String,
     subtitle: String,
@@ -510,20 +526,14 @@ private fun SettingsMenuRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Surface(
-            shape = fluentControlShape(defaultRadius = 12.dp, fluentRadius = 6.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.56f),
-            modifier = Modifier.size(40.dp),
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    painter = painterResource(id = iconRes),
-                    contentDescription = null,
-                    tint = Color.Unspecified,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-        }
+        Tactile3dIconTile(
+            tone = tone,
+            size = 42.dp,
+            shape = fluentControlShape(defaultRadius = 13.dp, fluentRadius = 6.dp),
+            elevation = 6.dp,
+            iconRes = iconRes,
+            iconSize = 22.dp,
+        )
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = title,
@@ -603,13 +613,12 @@ private fun AccountSyncSubMenu(
                 Card(
                     shape = accountCardShape,
                     colors = CardDefaults.cardColors(
-                        containerColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+                        containerColor = Color.Transparent,
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
-                    border = fluentCardBorder(),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .glassBlur(shape = accountCardShape),
+                        .tactile3dSurface(shape = accountCardShape, elevation = 8.dp),
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -650,17 +659,17 @@ private fun AccountSyncSubMenu(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Icon(
-                                painter = painterResource(
-                                    id = if (!isLocalOfflineMode && isOnline) {
-                                        R.drawable.ic_flat_cloud_sync
-                                    } else {
-                                        R.drawable.ic_flat_cloud_off
-                                    }
-                                ),
-                                contentDescription = null,
-                                tint = Color.Unspecified,
-                                modifier = Modifier.size(22.dp),
+                            Tactile3dIconTile(
+                                tone = if (!isLocalOfflineMode && isOnline) VividTone.EMERALD else VividTone.AMBER,
+                                size = 34.dp,
+                                shape = RoundedCornerShape(10.dp),
+                                elevation = 4.dp,
+                                iconRes = if (!isLocalOfflineMode && isOnline) {
+                                    R.drawable.ic_flat_cloud_sync
+                                } else {
+                                    R.drawable.ic_flat_cloud_off
+                                },
+                                iconSize = 18.dp,
                             )
                             Text(
                                 text = when {
@@ -679,8 +688,9 @@ private fun AccountSyncSubMenu(
 
             if (isLocalOfflineMode) {
                 item {
-                    Button(
+                    Tactile3dButton(
                         onClick = onSwitchToCloud,
+                        tone = VividTone.ROYAL_BLUE,
                         shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -688,15 +698,16 @@ private fun AccountSyncSubMenu(
                     ) {
                         Icon(Icons.Filled.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Masuk dengan Google (Sinkron Cloud)")
+                        Text("Masuk dengan Google (Sinkron Cloud)", fontWeight = FontWeight.Bold)
                     }
                 }
             } else {
                 if (localPendingSyncCount > 0) {
                     item {
-                        Button(
+                        Tactile3dButton(
                             onClick = onSyncLocalToCloud,
                             enabled = isOnline && !isSyncingLocal,
+                            tone = VividTone.EMERALD,
                             shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -706,31 +717,29 @@ private fun AccountSyncSubMenu(
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(18.dp),
                                     strokeWidth = 2.dp,
-                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    color = Color.White,
                                 )
                             } else {
                                 Icon(Icons.Filled.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                             }
                             Spacer(Modifier.width(8.dp))
-                            Text("Sinkronkan $localPendingSyncCount Barang Lokal")
+                            Text("Sinkronkan $localPendingSyncCount Barang Lokal", fontWeight = FontWeight.Bold)
                         }
                     }
                 }
 
                 item {
-                    OutlinedButton(
+                    Tactile3dButton(
                         onClick = onRequestSignOut,
+                        tone = VividTone.CORAL,
                         shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.error,
-                        ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp),
                     ) {
                         Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.sign_out))
+                        Text(stringResource(R.string.sign_out), fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -892,13 +901,12 @@ private fun AppearanceSubMenu(
                     Card(
                         shape = gradientCardShape,
                         colors = CardDefaults.cardColors(
-                            containerColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+                            containerColor = Color.Transparent,
                             contentColor = MaterialTheme.colorScheme.onSurface,
                         ),
-                        border = fluentCardBorder(),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .glassBlur(shape = gradientCardShape),
+                            .tactile3dSurface(shape = gradientCardShape, elevation = 8.dp),
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
@@ -916,19 +924,28 @@ private fun AppearanceSubMenu(
                                 GradientPreset.entries.forEach { preset ->
                                     val selected = settings.gradientPreset == preset
                                     val presetShape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp)
+                                    val glowColor = gradientGlowColorFor(preset)
                                     Surface(
                                         shape = presetShape,
                                         border = BorderStroke(
                                             width = if (selected) 2.dp else 1.dp,
-                                            color = if (selected) {
-                                                MaterialTheme.colorScheme.primary
-                                            } else {
-                                                MaterialTheme.colorScheme.outlineVariant
-                                            },
+                                            brush = Brush.verticalGradient(
+                                                listOf(
+                                                    if (selected) Color.White else Color.White.copy(alpha = 0.45f),
+                                                    if (selected) MaterialTheme.colorScheme.primary else Color.Black.copy(alpha = 0.30f),
+                                                ),
+                                            ),
                                         ),
                                         modifier = Modifier
                                             .weight(1f)
                                             .heightIn(min = 48.dp)
+                                            .shadow(
+                                                elevation = if (selected) 8.dp else 4.dp,
+                                                shape = presetShape,
+                                                clip = false,
+                                                ambientColor = glowColor.copy(alpha = 0.45f),
+                                                spotColor = glowColor.copy(alpha = 0.65f),
+                                            )
                                             .clip(presetShape)
                                             .clickable { onSetGradientPreset(preset) }
                                             .testTag("gradient_preset_${preset.name.lowercase()}"),
@@ -992,13 +1009,12 @@ private fun AppearanceSubMenu(
                 Card(
                     shape = imageCardShape,
                     colors = CardDefaults.cardColors(
-                        containerColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+                        containerColor = Color.Transparent,
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
-                    border = fluentCardBorder(),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .glassBlur(shape = imageCardShape),
+                        .tactile3dSurface(shape = imageCardShape, elevation = 8.dp),
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -1143,9 +1159,10 @@ private fun AppearanceSubMenu(
                             }
                         }
 
-                        Button(
+                        Tactile3dButton(
                             onClick = ::launchGalleryOrFallback,
                             enabled = !isUploadingImage,
+                            tone = VividTone.VIOLET,
                             shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1156,10 +1173,10 @@ private fun AppearanceSubMenu(
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(18.dp),
                                     strokeWidth = 2.dp,
-                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    color = Color.White,
                                 )
                                 Spacer(Modifier.width(8.dp))
-                                Text("Memasang Gambar...")
+                                Text("Memasang Gambar...", fontWeight = FontWeight.Bold)
                             } else {
                                 Surface(
                                     shape = CircleShape,
@@ -1176,7 +1193,7 @@ private fun AppearanceSubMenu(
                                     }
                                 }
                                 Spacer(Modifier.width(8.dp))
-                                Text("Unggah Gambar dari Perangkat")
+                                Text("Unggah Gambar dari Perangkat", fontWeight = FontWeight.Bold)
                             }
                         }
 
@@ -1215,13 +1232,12 @@ private fun AppearanceSubMenu(
                     Card(
                         shape = dynamicCardShape,
                         colors = CardDefaults.cardColors(
-                            containerColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+                            containerColor = Color.Transparent,
                             contentColor = MaterialTheme.colorScheme.onSurface,
                         ),
-                        border = fluentCardBorder(),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .glassBlur(shape = dynamicCardShape),
+                            .tactile3dSurface(shape = dynamicCardShape, elevation = 8.dp),
                     ) {
                         Row(
                             modifier = Modifier
@@ -1306,13 +1322,12 @@ private fun ManualPrimaryColorCard(
     Card(
         shape = colorCardShape,
         colors = CardDefaults.cardColors(
-            containerColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+            containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface,
         ),
-        border = fluentCardBorder(),
         modifier = Modifier
             .fillMaxWidth()
-            .glassBlur(shape = colorCardShape),
+            .tactile3dSurface(shape = colorCardShape, elevation = 8.dp),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -1323,12 +1338,34 @@ private fun ManualPrimaryColorCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = activePrimaryColor,
-                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
-                    modifier = Modifier.size(36.dp),
-                ) {}
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .shadow(
+                            elevation = 6.dp,
+                            shape = CircleShape,
+                            clip = false,
+                            ambientColor = activePrimaryColor.copy(alpha = 0.45f),
+                            spotColor = activePrimaryColor.copy(alpha = 0.65f),
+                        )
+                        .clip(CircleShape)
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    lerp(activePrimaryColor, Color.White, 0.25f),
+                                    activePrimaryColor,
+                                    lerp(activePrimaryColor, Color.Black, 0.25f),
+                                ),
+                            ),
+                        )
+                        .border(
+                            1.2.dp,
+                            Brush.verticalGradient(
+                                listOf(Color.White.copy(alpha = 0.65f), Color.Black.copy(alpha = 0.30f)),
+                            ),
+                            CircleShape,
+                        ),
+                )
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -1352,12 +1389,12 @@ private fun ManualPrimaryColorCard(
 
             val isDarkChips = isDarkAppTheme()
             val primaryChipColors = FilterChipDefaults.filterChipColors(
-                containerColor = fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainer, 0.56f),
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 labelColor = MaterialTheme.colorScheme.onSurface,
                 selectedContainerColor = if (isDarkChips) {
-                    fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.78f)
+                    MaterialTheme.colorScheme.surfaceContainerHigh
                 } else {
-                    fluentGlassAlpha(MaterialTheme.colorScheme.primaryContainer, 0.82f)
+                    MaterialTheme.colorScheme.primaryContainer
                 },
                 selectedLabelColor = if (isDarkChips) {
                     MaterialTheme.colorScheme.primary
@@ -1413,28 +1450,44 @@ private fun ManualPrimaryColorCard(
                             .clickable { onSelectColor(swatch.argb) }
                             .testTag("primary_swatch_${swatch.label.lowercase()}"),
                     ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = swatchColor,
-                            border = BorderStroke(
-                                width = if (isSelected) 2.5.dp else 1.dp,
-                                color = if (isSelected) {
-                                    MaterialTheme.colorScheme.onSurface
-                                } else {
-                                    MaterialTheme.colorScheme.outlineVariant
-                                },
-                            ),
-                            modifier = Modifier.size(34.dp),
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(36.dp)
+                                .shadow(
+                                    elevation = if (isSelected) 8.dp else 4.dp,
+                                    shape = CircleShape,
+                                    clip = false,
+                                    ambientColor = swatchColor.copy(alpha = 0.45f),
+                                    spotColor = swatchColor.copy(alpha = 0.65f),
+                                )
+                                .clip(CircleShape)
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(
+                                            lerp(swatchColor, Color.White, 0.28f),
+                                            swatchColor,
+                                            lerp(swatchColor, Color.Black, 0.26f),
+                                        ),
+                                    ),
+                                )
+                                .border(
+                                    width = if (isSelected) 2.5.dp else 1.dp,
+                                    color = if (isSelected) {
+                                        MaterialTheme.colorScheme.onSurface
+                                    } else {
+                                        Color.White.copy(alpha = 0.45f)
+                                    },
+                                    shape = CircleShape,
+                                ),
                         ) {
                             if (isSelected) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Check,
-                                        contentDescription = "Warna ${swatch.label} terpilih",
-                                        tint = checkTint,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                }
+                                Icon(
+                                    imageVector = Icons.Filled.Check,
+                                    contentDescription = "Warna ${swatch.label} terpilih",
+                                    tint = checkTint,
+                                    modifier = Modifier.size(18.dp),
+                                )
                             }
                         }
                     }
@@ -1672,30 +1725,29 @@ private fun ThemeChoiceCard(
 
     val isDark = isDarkAppTheme()
     val choiceCardShape = fluentCardShape(defaultRadius = 18.dp)
+    val baseChoiceBg = when {
+        selected && isDark -> fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh)
+        selected -> MaterialTheme.colorScheme.primaryContainer
+        else -> fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow)
+    }
     Card(
         shape = choiceCardShape,
         colors = CardDefaults.cardColors(
-            containerColor = when {
-                selected && isDark -> fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh)
-                selected -> fluentGlassAlpha(MaterialTheme.colorScheme.primaryContainer, 0.78f)
-                else -> fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow)
-            },
+            containerColor = Color.Transparent,
             contentColor = when {
                 selected && !isDark -> MaterialTheme.colorScheme.onPrimaryContainer
                 else -> MaterialTheme.colorScheme.onSurface
             },
         ),
-        border = BorderStroke(
-            width = if (selected) 2.dp else 1.dp,
-            color = if (selected) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.outlineVariant
-            },
-        ),
         modifier = modifier
             .heightIn(min = 112.dp)
-            .glassBlur(shape = choiceCardShape)
+            .tactile3dSurface(
+                shape = choiceCardShape,
+                baseColor = baseChoiceBg,
+                elevation = if (selected) 10.dp else 6.dp,
+                accentGlow = if (selected) MaterialTheme.colorScheme.primary else null,
+                selected = selected,
+            )
             .clickable(onClick = onClick)
             .testTag("theme_option_${mode.name.lowercase()}"),
     ) {
@@ -1905,13 +1957,12 @@ private fun SackUnitSubMenu(
                 Card(
                     shape = toggleCardShape,
                     colors = CardDefaults.cardColors(
-                        containerColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+                        containerColor = Color.Transparent,
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
-                    border = fluentCardBorder(),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .glassBlur(shape = toggleCardShape),
+                        .tactile3dSurface(shape = toggleCardShape, elevation = 8.dp),
                 ) {
                     Row(
                         modifier = Modifier
@@ -1947,13 +1998,12 @@ private fun SackUnitSubMenu(
                 Card(
                     shape = weightsCardShape,
                     colors = CardDefaults.cardColors(
-                        containerColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+                        containerColor = Color.Transparent,
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
-                    border = fluentCardBorder(),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .glassBlur(shape = weightsCardShape),
+                        .tactile3dSurface(shape = weightsCardShape, elevation = 8.dp),
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -1971,12 +2021,12 @@ private fun SackUnitSubMenu(
                         )
                         val isDarkUnitChips = isDarkAppTheme()
                         val chipColors = FilterChipDefaults.filterChipColors(
-                            containerColor = fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainer, 0.56f),
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
                             labelColor = MaterialTheme.colorScheme.onSurface,
                             selectedContainerColor = if (isDarkUnitChips) {
-                                fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.78f)
+                                MaterialTheme.colorScheme.surfaceContainerHigh
                             } else {
-                                fluentGlassAlpha(MaterialTheme.colorScheme.primaryContainer, 0.82f)
+                                MaterialTheme.colorScheme.primaryContainer
                             },
                             selectedLabelColor = if (isDarkUnitChips) {
                                 MaterialTheme.colorScheme.primary
@@ -2020,24 +2070,29 @@ private fun SackUnitSubMenu(
             item {
                 val isDarkUnit = isDarkAppTheme()
                 val previewCardShape = fluentCardShape(defaultRadius = 20.dp)
+                val previewBaseBg = when {
+                    settings.useSackUnit && isDarkUnit -> fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    settings.useSackUnit -> MaterialTheme.colorScheme.primaryContainer
+                    else -> fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow)
+                }
                 Card(
                     shape = previewCardShape,
                     colors = CardDefaults.cardColors(
-                        containerColor = when {
-                            settings.useSackUnit && isDarkUnit -> fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh)
-                            settings.useSackUnit -> fluentGlassAlpha(MaterialTheme.colorScheme.primaryContainer, 0.78f)
-                            else -> fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow)
-                        },
+                        containerColor = Color.Transparent,
                         contentColor = if (settings.useSackUnit && !isDarkUnit) {
                             MaterialTheme.colorScheme.onPrimaryContainer
                         } else {
                             MaterialTheme.colorScheme.onSurface
                         },
                     ),
-                    border = fluentCardBorder(selected = settings.useSackUnit),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .glassBlur(shape = previewCardShape),
+                        .tactile3dSurface(
+                            shape = previewCardShape,
+                            baseColor = previewBaseBg,
+                            elevation = if (settings.useSackUnit) 10.dp else 8.dp,
+                            selected = settings.useSackUnit,
+                        ),
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -2178,13 +2233,12 @@ private fun InventoryPrefsSubMenu(
                 Card(
                     shape = minStockCardShape,
                     colors = CardDefaults.cardColors(
-                        containerColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+                        containerColor = Color.Transparent,
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
-                    border = fluentCardBorder(),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .glassBlur(shape = minStockCardShape),
+                        .tactile3dSurface(shape = minStockCardShape, elevation = 8.dp),
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -2202,12 +2256,12 @@ private fun InventoryPrefsSubMenu(
                         )
                         val isDarkPrefsChips = isDarkAppTheme()
                         val chipColors = FilterChipDefaults.filterChipColors(
-                            containerColor = fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainer, 0.56f),
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
                             labelColor = MaterialTheme.colorScheme.onSurface,
                             selectedContainerColor = if (isDarkPrefsChips) {
-                                fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.78f)
+                                MaterialTheme.colorScheme.surfaceContainerHigh
                             } else {
-                                fluentGlassAlpha(MaterialTheme.colorScheme.primaryContainer, 0.82f)
+                                MaterialTheme.colorScheme.primaryContainer
                             },
                             selectedLabelColor = if (isDarkPrefsChips) {
                                 MaterialTheme.colorScheme.primary
@@ -2237,13 +2291,12 @@ private fun InventoryPrefsSubMenu(
                 Card(
                     shape = prefsCardShape,
                     colors = CardDefaults.cardColors(
-                        containerColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+                        containerColor = Color.Transparent,
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
-                    border = fluentCardBorder(),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .glassBlur(shape = prefsCardShape),
+                        .tactile3dSurface(shape = prefsCardShape, elevation = 8.dp),
                 ) {
                     Column {
                         Row(
@@ -2478,13 +2531,12 @@ private fun DataExportSubMenu(
                 Card(
                     shape = summaryCardShape,
                     colors = CardDefaults.cardColors(
-                        containerColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+                        containerColor = Color.Transparent,
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
-                    border = fluentCardBorder(),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .glassBlur(shape = summaryCardShape),
+                        .tactile3dSurface(shape = summaryCardShape, elevation = 8.dp),
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -2509,13 +2561,12 @@ private fun DataExportSubMenu(
                 Card(
                     shape = stqCardShape,
                     colors = CardDefaults.cardColors(
-                        containerColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+                        containerColor = Color.Transparent,
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
-                    border = fluentCardBorder(),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .glassBlur(shape = stqCardShape),
+                        .tactile3dSurface(shape = stqCardShape, elevation = 8.dp),
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -2531,7 +2582,7 @@ private fun DataExportSubMenu(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Button(
+                        Tactile3dButton(
                             onClick = {
                                 if (!hasAnyBackupData) {
                                     onNotify("Belum ada data barang atau transaksi untuk diekspor.")
@@ -2544,6 +2595,7 @@ private fun DataExportSubMenu(
                                 }
                             },
                             enabled = !isExportingStq && !isReadingStq && !isMutating,
+                            tone = VividTone.EMERALD,
                             shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -2554,13 +2606,16 @@ private fun DataExportSubMenu(
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(18.dp),
                                     strokeWidth = 2.dp,
-                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    color = Color.White,
                                 )
                             } else {
                                 Icon(Icons.Filled.FileDownload, contentDescription = null, modifier = Modifier.size(18.dp))
                             }
                             Spacer(Modifier.width(8.dp))
-                            Text(if (isExportingStq) "Menyiapkan File .stq..." else "Ekspor ke Perangkat (.stq)")
+                            Text(
+                                text = if (isExportingStq) "Menyiapkan File .stq..." else "Ekspor ke Perangkat (.stq)",
+                                fontWeight = FontWeight.Bold,
+                            )
                         }
                         OutlinedButton(
                             onClick = {
@@ -2602,7 +2657,7 @@ private fun DataExportSubMenu(
             }
 
             item {
-                Button(
+                Tactile3dButton(
                     onClick = {
                         if (items.isEmpty()) {
                             onNotify("Belum ada barang untuk dibagikan.")
@@ -2615,6 +2670,7 @@ private fun DataExportSubMenu(
                             context.startActivity(Intent.createChooser(sendIntent, "Bagikan Laporan Stok"))
                         }
                     },
+                    tone = VividTone.ROYAL_BLUE,
                     shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -2622,7 +2678,7 @@ private fun DataExportSubMenu(
                 ) {
                     Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Bagikan Laporan Stok")
+                    Text("Bagikan Laporan Stok", fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -2694,7 +2750,7 @@ private fun DataExportSubMenu(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Surface(
                         shape = fluentCardShape(defaultRadius = 12.dp, fluentRadius = 6.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.62f),
+                        color = MaterialTheme.colorScheme.surfaceContainer,
                         border = fluentCardBorder(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -2794,7 +2850,7 @@ private fun DataExportSubMenu(
                 }
             },
             confirmButton = {
-                Button(
+                Tactile3dButton(
                     onClick = {
                         onImportStqBackup(importPayload, replaceExistingOnImport) {
                             pendingImportPayload = null
@@ -2802,7 +2858,9 @@ private fun DataExportSubMenu(
                         }
                     },
                     enabled = !isMutating,
+                    tone = VividTone.EMERALD,
                     shape = fluentControlShape(defaultRadius = 20.dp, fluentRadius = 6.dp),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
                     modifier = Modifier
                         .heightIn(min = 48.dp)
                         .testTag("confirm_import_stq_button"),
@@ -2811,11 +2869,14 @@ private fun DataExportSubMenu(
                         CircularProgressIndicator(
                             modifier = Modifier.size(16.dp),
                             strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.onPrimary,
+                            color = Color.White,
                         )
                         Spacer(Modifier.width(6.dp))
                     }
-                    Text(if (isMutating) "Mengimpor..." else "Impor Data")
+                    Text(
+                        text = if (isMutating) "Mengimpor..." else "Impor Data",
+                        fontWeight = FontWeight.Bold,
+                    )
                 }
             },
             dismissButton = {
@@ -2848,18 +2909,16 @@ private fun DataExportSubMenu(
                 Text("Semua barang, mutasi, penjualan, dan biaya yang tersimpan di mode offline lokal akan dihapus permanen.")
             },
             confirmButton = {
-                Button(
+                Tactile3dButton(
                     onClick = {
                         showClearConfirm = false
                         onClearLocalOfflineData()
                     },
+                    tone = VividTone.CORAL,
                     shape = fluentControlShape(defaultRadius = 20.dp, fluentRadius = 6.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError,
-                    ),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
                 ) {
-                    Text("Hapus Semua")
+                    Text("Hapus Semua", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -2886,13 +2945,12 @@ private fun AboutSubMenu(onBack: () -> Unit) {
                 Card(
                     shape = aboutCardShape,
                     colors = CardDefaults.cardColors(
-                        containerColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+                        containerColor = Color.Transparent,
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
-                    border = fluentCardBorder(),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .glassBlur(shape = aboutCardShape),
+                        .tactile3dSurface(shape = aboutCardShape, elevation = 8.dp),
                 ) {
                     Column(
                         modifier = Modifier.padding(20.dp),
@@ -2902,10 +2960,13 @@ private fun AboutSubMenu(onBack: () -> Unit) {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.ic_flat_brand_box),
-                                contentDescription = null,
-                                modifier = Modifier.size(46.dp),
+                            Tactile3dIconTile(
+                                tone = VividTone.AMBER,
+                                size = 50.dp,
+                                shape = RoundedCornerShape(15.dp),
+                                elevation = 8.dp,
+                                iconRes = R.drawable.ic_flat_brand_box,
+                                iconSize = 30.dp,
                             )
                             Column {
                                 Text(
@@ -2949,13 +3010,12 @@ private fun PoweredByCard() {
     Card(
         shape = poweredCardShape,
         colors = CardDefaults.cardColors(
-            containerColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+            containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface,
         ),
-        border = fluentCardBorder(),
         modifier = Modifier
             .fillMaxWidth()
-            .glassBlur(shape = poweredCardShape)
+            .tactile3dSurface(shape = poweredCardShape, elevation = 8.dp)
             .testTag("about_powered_by_section"),
     ) {
         Column(
@@ -3034,9 +3094,16 @@ private fun PoweredByLogoTile(
 ) {
     val isInspection = LocalInspectionMode.current
     val previewPainter = if (isInspection) painterResource(id = logoRes) else null
+    val tileShape = RoundedCornerShape(16.dp)
 
     Column(
-        modifier = modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        modifier = modifier
+            .tactile3dSurface(
+                shape = tileShape,
+                baseColor = MaterialTheme.colorScheme.surfaceContainer,
+                elevation = 4.dp,
+            )
+            .padding(horizontal = 10.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -3046,7 +3113,7 @@ private fun PoweredByLogoTile(
             placeholder = previewPainter,
             error = previewPainter,
             contentScale = ContentScale.Fit,
-            modifier = Modifier.size(72.dp),
+            modifier = Modifier.size(68.dp),
         )
         Text(
             text = name,
@@ -3064,13 +3131,15 @@ private fun PoweredByLogoTile(
 private fun AboutCheckItem(text: String) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(
-            imageVector = Icons.Filled.CheckCircle,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.tertiary,
-            modifier = Modifier.size(18.dp),
+        Tactile3dIconTile(
+            tone = VividTone.EMERALD,
+            size = 22.dp,
+            shape = CircleShape,
+            elevation = 3.dp,
+            icon = Icons.Filled.Check,
+            iconSize = 13.dp,
         )
         Text(
             text = text,

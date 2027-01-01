@@ -51,10 +51,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -78,14 +81,14 @@ import com.example.ui.theme.AuthDeepBlueTop
 import com.example.ui.theme.AuthOnDeepBlueBrand
 import com.example.ui.theme.AuthOnDeepBluePrimary
 import com.example.ui.theme.AuthOnDeepBlueSecondary
+import com.example.ui.theme.Tactile3dIconTile
+import com.example.ui.theme.VividTone
 import com.example.ui.theme.fluentCardBorder
 import com.example.ui.theme.fluentCardContainerColor
-import com.example.ui.theme.fluentCardElevation
 import com.example.ui.theme.fluentCardShape
 import com.example.ui.theme.fluentControlShape
-import com.example.ui.theme.fluentGlassAlpha
-import com.example.ui.theme.glassBlur
 import com.example.ui.theme.isDarkAppTheme
+import com.example.ui.theme.vividPaletteFor
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -240,6 +243,9 @@ fun GoogleSignInButton(
     val credentialManager = remember(context) { CredentialManager.create(context) }
     var isLoading by remember { mutableStateOf(false) }
 
+    val buttonShape = fluentControlShape(defaultRadius = 16.dp, fluentRadius = 6.dp)
+    val palette = vividPaletteFor(VividTone.EMERALD)
+
     Button(
         onClick = {
             isLoading = true
@@ -259,24 +265,52 @@ fun GoogleSignInButton(
             )
         },
         enabled = !isLoading,
-        shape = fluentControlShape(defaultRadius = 16.dp, fluentRadius = 6.dp),
+        shape = buttonShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            containerColor = Color.Transparent,
+            contentColor = palette.onAccent,
+            disabledContainerColor = Color.Transparent,
+            disabledContentColor = palette.onAccent.copy(alpha = 0.72f),
+        ),
+        border = BorderStroke(
+            width = 1.2.dp,
+            brush = Brush.verticalGradient(
+                listOf(
+                    Color.White.copy(alpha = 0.58f),
+                    Color.White.copy(alpha = 0.14f),
+                    Color.Black.copy(alpha = 0.36f),
+                ),
+            ),
+        ),
+        elevation = ButtonDefaults.buttonElevation(
+            defaultElevation = 10.dp,
+            pressedElevation = 4.dp,
         ),
         modifier = modifier
             .fillMaxWidth()
             .height(56.dp)
+            .shadow(
+                elevation = 10.dp,
+                shape = buttonShape,
+                clip = false,
+                ambientColor = palette.glow.copy(alpha = 0.52f),
+                spotColor = palette.glow.copy(alpha = 0.68f),
+            )
+            .clip(buttonShape)
+            .background(
+                brush = Brush.verticalGradient(listOf(palette.top, palette.mid, palette.bottom)),
+                shape = buttonShape,
+            )
             .testTag("google_sign_in_button"),
     ) {
         if (isLoading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(22.dp),
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = palette.onAccent,
                 strokeWidth = 2.5.dp,
             )
             Spacer(Modifier.width(12.dp))
-            Text("Menghubungkan...", style = MaterialTheme.typography.labelLarge)
+            Text("Menghubungkan...", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
         } else {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.Login,
@@ -287,6 +321,7 @@ fun GoogleSignInButton(
             Text(
                 text = stringResource(R.string.sign_in_google),
                 style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
             )
         }
     }
@@ -346,13 +381,16 @@ fun AuthScreen(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.ic_flat_brand_box),
-                    contentDescription = null,
-                    modifier = Modifier.size(38.dp),
+                Tactile3dIconTile(
+                    tone = VividTone.AMBER,
+                    size = 44.dp,
+                    shape = RoundedCornerShape(14.dp),
+                    elevation = 8.dp,
+                    iconRes = R.drawable.ic_flat_brand_box,
+                    iconSize = 26.dp,
                 )
                 Text(
                     text = stringResource(R.string.app_name),
@@ -368,13 +406,29 @@ fun AuthScreen(
             Card(
                 shape = heroShape,
                 colors = CardDefaults.cardColors(
-                    containerColor = AuthDeepBlueSurface.copy(alpha = 0.72f),
+                    containerColor = AuthDeepBlueSurface,
                 ),
-                border = BorderStroke(1.dp, AuthDeepBlueBorder.copy(alpha = 0.25f)),
-                elevation = CardDefaults.cardElevation(defaultElevation = fluentCardElevation(defaultElevation = 2.dp)),
+                border = BorderStroke(
+                    width = 1.4.dp,
+                    brush = Brush.verticalGradient(
+                        listOf(
+                            Color.White.copy(alpha = 0.45f),
+                            AuthDeepBlueBorder.copy(alpha = 0.25f),
+                            Color.Black.copy(alpha = 0.55f),
+                        ),
+                    ),
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 14.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .glassBlur(shape = heroShape),
+                    .shadow(
+                        elevation = 16.dp,
+                        shape = heroShape,
+                        clip = false,
+                        ambientColor = AuthDeepBlueGlow.copy(alpha = 0.55f),
+                        spotColor = AuthDeepBlueGlow.copy(alpha = 0.70f),
+                    )
+                    .clip(heroShape),
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.img_auth_hero),
@@ -393,6 +447,7 @@ fun AuthScreen(
             Text(
                 text = stringResource(R.string.auth_tagline),
                 style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
                 color = AuthOnDeepBluePrimary,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -413,16 +468,19 @@ fun AuthScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 AuthFeatureRow(
+                    tone = VividTone.ROYAL_BLUE,
                     iconRes = R.drawable.ic_flat_catalog,
                     title = "Katalog & Pelacakan SKU",
                     subtitle = "Catat harga, SKU, dan stok minimum tiap produk.",
                 )
                 AuthFeatureRow(
+                    tone = VividTone.AMBER,
                     iconRes = R.drawable.ic_flat_warning,
                     title = "Peringatan Stok Menipis",
                     subtitle = "Deteksi barang yang perlu segera di-restok otomatis.",
                 )
                 AuthFeatureRow(
+                    tone = VividTone.OCEAN,
                     iconRes = R.drawable.ic_flat_cloud_sync,
                     title = "Sinkronisasi Cloud Aman",
                     subtitle = "Riwayat masuk-keluar barang tersimpan per akun Google.",
@@ -439,7 +497,7 @@ fun AuthScreen(
                     color = if (isDark) {
                         fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh)
                     } else {
-                        fluentGlassAlpha(MaterialTheme.colorScheme.errorContainer, 0.72f)
+                        MaterialTheme.colorScheme.errorContainer
                     },
                     border = if (isDark) {
                         androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.65f))
@@ -449,7 +507,7 @@ fun AuthScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 14.dp)
-                        .glassBlur(shape = errorShape),
+                        .clip(errorShape),
                 ) {
                     Text(
                         text = errorMessage.orEmpty(),
@@ -478,15 +536,41 @@ fun AuthScreen(
             OutlinedButton(
                 onClick = onUseOfflineMode,
                 shape = offlineBtnShape,
-                border = BorderStroke(1.dp, AuthDeepBlueBorder.copy(alpha = 0.35f)),
+                border = BorderStroke(
+                    width = 1.2.dp,
+                    brush = Brush.verticalGradient(
+                        listOf(
+                            Color.White.copy(alpha = 0.38f),
+                            AuthDeepBlueBorder.copy(alpha = 0.28f),
+                            Color.Black.copy(alpha = 0.45f),
+                        ),
+                    ),
+                ),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = AuthDeepBlueSurface.copy(alpha = 0.72f),
+                    containerColor = Color.Transparent,
                     contentColor = AuthOnDeepBluePrimary,
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp)
-                    .glassBlur(shape = offlineBtnShape)
+                    .shadow(
+                        elevation = 6.dp,
+                        shape = offlineBtnShape,
+                        clip = false,
+                        ambientColor = Color.Black.copy(alpha = 0.55f),
+                        spotColor = AuthDeepBlueGlow.copy(alpha = 0.35f),
+                    )
+                    .clip(offlineBtnShape)
+                    .background(
+                        brush = Brush.verticalGradient(
+                            listOf(
+                                lerp(AuthDeepBlueSurface, Color.White, 0.08f),
+                                AuthDeepBlueSurface,
+                                lerp(AuthDeepBlueSurface, Color.Black, 0.18f),
+                            ),
+                        ),
+                        shape = offlineBtnShape,
+                    )
                     .testTag("offline_mode_button"),
             ) {
                 Icon(
@@ -499,6 +583,7 @@ fun AuthScreen(
                 Text(
                     text = stringResource(R.string.use_offline_mode),
                     style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
                 )
             }
 
@@ -516,6 +601,7 @@ fun AuthScreen(
 
 @Composable
 private fun AuthFeatureRow(
+    tone: VividTone,
     @DrawableRes iconRes: Int,
     title: String,
     subtitle: String,
@@ -525,25 +611,19 @@ private fun AuthFeatureRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Surface(
+        Tactile3dIconTile(
+            tone = tone,
+            size = 44.dp,
             shape = CircleShape,
-            color = AuthDeepBlueSurface.copy(alpha = 0.85f),
-            border = BorderStroke(1.dp, AuthDeepBlueBorder.copy(alpha = 0.22f)),
-            modifier = Modifier.size(40.dp),
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    painter = painterResource(id = iconRes),
-                    contentDescription = null,
-                    tint = Color.Unspecified,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-        }
+            elevation = 8.dp,
+            iconRes = iconRes,
+            iconSize = 22.dp,
+        )
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
                 color = AuthOnDeepBluePrimary,
             )
             Text(

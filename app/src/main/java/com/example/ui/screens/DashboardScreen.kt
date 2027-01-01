@@ -1,6 +1,11 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.draw.shadow
+import com.example.ui.theme.Tactile3dButton
+import com.example.ui.theme.Tactile3dIconTile
+import com.example.ui.theme.Tactile3dPillBadge
+import com.example.ui.theme.VividTone
 import com.example.ui.theme.fluentCardBorder
 import com.example.ui.theme.fluentCardContainerColor
 import com.example.ui.theme.fluentCardShape
@@ -10,6 +15,9 @@ import com.example.ui.theme.fluentHairlineDividerColor
 import com.example.ui.theme.fluentSurfaceBorder
 import com.example.ui.theme.glassBlur
 import com.example.ui.theme.isDarkAppTheme
+import com.example.ui.theme.tactile3dHeroSurface
+import com.example.ui.theme.tactile3dSurface
+import com.example.ui.theme.vividPaletteFor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -729,12 +737,35 @@ private fun WelcomeSummaryBanner(
         null
     }
 
+    val oceanPalette = vividPaletteFor(VividTone.ROYAL_BLUE)
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .glassBlur(shape = cardShape)
+            .shadow(
+                elevation = 14.dp,
+                shape = cardShape,
+                clip = false,
+                ambientColor = oceanPalette.glow.copy(alpha = 0.50f),
+                spotColor = oceanPalette.glow.copy(alpha = 0.68f),
+            )
+            .clip(cardShape)
+            .background(
+                brush = Brush.linearGradient(
+                    colors = listOf(Color(0xFF0A223E), Color(0xFF0E3A5C), Color(0xFF07192E)),
+                ),
+                shape = cardShape,
+            )
             .border(
-                border = fluentCardBorder(),
+                border = BorderStroke(
+                    width = 1.25.dp,
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.45f),
+                            Color(0xFF38BDF8).copy(alpha = 0.25f),
+                            Color.Black.copy(alpha = 0.50f),
+                        ),
+                    ),
+                ),
                 shape = cardShape,
             )
             .testTag("dashboard_stock_header_card"),
@@ -745,18 +776,18 @@ private fun WelcomeSummaryBanner(
             placeholder = previewPainter,
             error = previewPainter,
             contentScale = ContentScale.Crop,
-            alpha = 0.46f,
+            alpha = 0.44f,
             modifier = Modifier.matchParentSize(),
         )
-        val scrimColor = if (isDarkAppTheme()) Color(0xFF0A0B0E) else Color(0xFF081220)
+        val scrimColor = if (isDarkAppTheme()) Color(0xFF071322) else Color(0xFF06162B)
         Box(
             modifier = Modifier
                 .matchParentSize()
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            scrimColor.copy(alpha = if (isDarkAppTheme()) 0.50f else 0.44f),
-                            scrimColor.copy(alpha = if (isDarkAppTheme()) 0.64f else 0.56f),
+                            scrimColor.copy(alpha = if (isDarkAppTheme()) 0.46f else 0.36f),
+                            scrimColor.copy(alpha = if (isDarkAppTheme()) 0.64f else 0.52f),
                         )
                     )
                 ),
@@ -880,38 +911,20 @@ private fun TodayRawUsageCard(
     dayLabel: String = "Hari Ini",
     onOpenRemainingStockInput: (() -> Unit)? = null,
 ) {
-    val isDark = isDarkAppTheme()
     val usageCardShape = fluentCardShape(defaultRadius = 24.dp, fluentRadius = 10.dp)
-    val usageContainerModifier = if (isDark) {
-        Modifier
-            .fluentSurfaceBorder(usageCardShape)
-            .background(
-                color = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
-                shape = usageCardShape,
-            )
-    } else {
-        Modifier
-            .fluentSurfaceBorder(usageCardShape)
-            .background(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        fluentGlassAlpha(MaterialTheme.colorScheme.primary, 0.80f),
-                        fluentGlassAlpha(MaterialTheme.colorScheme.primary, 0.66f),
-                    )
-                ),
-                shape = usageCardShape,
-            )
-    }
-    val titleColor = if (isDark) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onPrimary
-    val labelColor = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.95f)
-    val numberColor = if (isDark) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary
-    val dividerColor = if (isDark) fluentHairlineDividerColor() else MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.28f)
-    val buttonContentColor = if (isDark) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary
+    val titleColor = Color.White
+    val labelColor = Color.White.copy(alpha = 0.90f)
+    val numberColor = Color.White
+    val dividerColor = Color.White.copy(alpha = 0.28f)
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .then(usageContainerModifier)
+            .tactile3dHeroSurface(
+                tone = VividTone.TEAL,
+                shape = usageCardShape,
+                elevation = 10.dp,
+            )
             .testTag("dashboard_today_usage_card")
             .padding(16.dp),
     ) {
@@ -927,6 +940,7 @@ private fun TodayRawUsageCard(
                 Text(
                     text = "Bahan Baku Terpakai • $dayLabel",
                     style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
                     color = titleColor,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -934,12 +948,11 @@ private fun TodayRawUsageCard(
                 )
                 if (onOpenRemainingStockInput != null) {
                     Spacer(Modifier.width(6.dp))
-                    TextButton(
+                    Tactile3dButton(
                         onClick = onOpenRemainingStockInput,
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                        colors = ButtonDefaults.textButtonColors(
-                            contentColor = buttonContentColor,
-                        ),
+                        tone = VividTone.ROYAL_BLUE,
+                        shape = fluentControlShape(defaultRadius = 12.dp, fluentRadius = 6.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                         modifier = Modifier
                             .heightIn(min = 48.dp)
                             .testTag("dashboard_input_remaining_stock_button"),
@@ -951,7 +964,11 @@ private fun TodayRawUsageCard(
                             modifier = Modifier.size(18.dp),
                         )
                         Spacer(Modifier.width(4.dp))
-                        Text("Sisa Stok")
+                        Text(
+                            text = "Sisa Stok",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
                     }
                 }
             }
@@ -1090,6 +1107,14 @@ private fun LowStockAlertCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Tactile3dIconTile(
+                tone = VividTone.AMBER,
+                size = 40.dp,
+                shape = RoundedCornerShape(12.dp),
+                elevation = 5.dp,
+                iconRes = R.drawable.ic_flat_warning,
+                iconSize = 22.dp,
+            )
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -1097,6 +1122,7 @@ private fun LowStockAlertCard(
                 Text(
                     text = item.name,
                     style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1118,14 +1144,16 @@ private fun LowStockAlertCard(
                 }
             }
             if (!item.isFinishedGood) {
-                FilledTonalButton(
+                Tactile3dButton(
                     onClick = onRestockClick,
+                    tone = VividTone.EMERALD,
                     shape = fluentControlShape(defaultRadius = 12.dp, fluentRadius = 6.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                     modifier = Modifier.height(48.dp),
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Restok")
+                    Text("Restok", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -1137,19 +1165,10 @@ fun MovementRowCard(
     movement: StockMovement,
     useSackUnit: Boolean = false,
 ) {
-    val (iconRes, bgColor) = when (movement.typeEnum) {
-        MovementType.IN -> Pair(
-            R.drawable.ic_flat_stock_in,
-            MaterialTheme.colorScheme.surfaceContainerHigh,
-        )
-        MovementType.OUT -> Pair(
-            R.drawable.ic_flat_stock_out,
-            MaterialTheme.colorScheme.surfaceContainerHigh,
-        )
-        MovementType.ADJUST -> Pair(
-            R.drawable.ic_flat_stock_adjust,
-            MaterialTheme.colorScheme.surfaceContainerHigh,
-        )
+    val (iconRes, tone) = when (movement.typeEnum) {
+        MovementType.IN -> Pair(R.drawable.ic_flat_stock_in, VividTone.EMERALD)
+        MovementType.OUT -> Pair(R.drawable.ic_flat_stock_out, VividTone.CORAL)
+        MovementType.ADJUST -> Pair(R.drawable.ic_flat_stock_adjust, VividTone.INDIGO)
     }
     val usedKgFromNote = extractMovementUsedKg(movement)
     val deltaText = if (movement.delta > 0) "+${movement.delta}" else "${movement.delta}"
@@ -1157,6 +1176,11 @@ fun MovementRowCard(
         movement.delta == 0L && usedKgFromNote != null -> "-${formatKgDecimal(usedKgFromNote)}"
         useSackUnit -> "$deltaText sak"
         else -> deltaText
+    }
+    val deltaTone = when {
+        movement.delta > 0L -> VividTone.EMERALD
+        movement.delta < 0L || (movement.delta == 0L && usedKgFromNote != null) -> VividTone.CORAL
+        else -> VividTone.INDIGO
     }
 
     val cardShape = fluentCardShape(defaultRadius = 16.dp, fluentRadius = 8.dp)
@@ -1178,20 +1202,15 @@ fun MovementRowCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Surface(
-                shape = CircleShape,
-                color = bgColor,
-                modifier = Modifier.size(40.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        painter = painterResource(id = iconRes),
-                        contentDescription = movement.typeEnum.label,
-                        tint = Color.Unspecified,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-            }
+            Tactile3dIconTile(
+                tone = tone,
+                size = 42.dp,
+                shape = RoundedCornerShape(13.dp),
+                elevation = 5.dp,
+                iconRes = iconRes,
+                iconSize = 24.dp,
+                contentDescription = movement.typeEnum.label,
+            )
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -1199,6 +1218,7 @@ fun MovementRowCard(
                 Text(
                     text = movement.itemName,
                     style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1215,17 +1235,21 @@ fun MovementRowCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = deltaDisplay,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (movement.delta > 0) {
-                        MaterialTheme.colorScheme.tertiary
-                    } else {
-                        MaterialTheme.colorScheme.secondary
-                    },
-                )
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Tactile3dPillBadge(
+                    tone = deltaTone,
+                    shape = fluentControlShape(defaultRadius = 10.dp),
+                ) {
+                    Text(
+                        text = deltaDisplay,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
+                    )
+                }
                 Text(
                     text = "${movement.previousQty} → ${movement.newQty}",
                     style = MaterialTheme.typography.labelSmall,
@@ -1257,9 +1281,18 @@ private fun EmptyInventoryHeroCard(onAddNewItem: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Tactile3dIconTile(
+                tone = VividTone.EMERALD,
+                size = 64.dp,
+                shape = CircleShape,
+                elevation = 10.dp,
+                iconRes = R.drawable.ic_flat_brand_box,
+                iconSize = 34.dp,
+            )
             Text(
                 text = stringResource(R.string.empty_items_title),
                 style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
             )
             Text(
@@ -1268,8 +1301,9 @@ private fun EmptyInventoryHeroCard(onAddNewItem: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
-            Button(
+            Tactile3dButton(
                 onClick = onAddNewItem,
+                tone = VividTone.EMERALD,
                 shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
                 modifier = Modifier
                     .height(48.dp)
@@ -1277,7 +1311,11 @@ private fun EmptyInventoryHeroCard(onAddNewItem: () -> Unit) {
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Tambah Barang Pertama")
+                Text(
+                    text = "Tambah Barang Pertama",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                )
             }
         }
     }

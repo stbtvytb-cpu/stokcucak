@@ -35,9 +35,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.ui.theme.LocalInsideOverlayWindow
+import com.example.ui.theme.Tactile3dButton
+import com.example.ui.theme.Tactile3dIconTile
+import com.example.ui.theme.VividTone
 import com.example.ui.theme.clearOnPress
 import com.example.ui.theme.fluentControlShape
 import com.example.ui.theme.fluentSheetBorderModifier
@@ -80,10 +84,24 @@ fun ProductionSheet(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = "Input Bahan Jadi",
-                        style = MaterialTheme.typography.titleLarge,
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Tactile3dIconTile(
+                            tone = VividTone.VIOLET,
+                            size = 40.dp,
+                            shape = RoundedCornerShape(12.dp),
+                            elevation = 6.dp,
+                            icon = Icons.Filled.Factory,
+                            iconSize = 20.dp,
+                        )
+                        Text(
+                            text = "Input Bahan Jadi",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Filled.Close, contentDescription = "Tutup input bahan jadi")
                     }
@@ -184,9 +202,10 @@ fun ProductionFormContent(
             )
         }
 
-        Button(
+        Tactile3dButton(
             onClick = onSubmit,
             enabled = !isSaving,
+            tone = VividTone.EMERALD,
             shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
             modifier = Modifier
                 .fillMaxWidth()
@@ -198,6 +217,7 @@ fun ProductionFormContent(
             Text(
                 text = if (isSaving) "Menyimpan..." else "Simpan Bahan Jadi",
                 style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
             )
         }
     }

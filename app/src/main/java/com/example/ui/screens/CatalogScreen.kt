@@ -1,6 +1,11 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.draw.shadow
+import com.example.ui.theme.Tactile3dButton
+import com.example.ui.theme.Tactile3dIconTile
+import com.example.ui.theme.Tactile3dPillBadge
+import com.example.ui.theme.VividTone
 import com.example.ui.theme.clearOnPress
 import com.example.ui.theme.fluentCardBorder
 import com.example.ui.theme.fluentCardContainerColor
@@ -10,6 +15,8 @@ import com.example.ui.theme.fluentGlassAlpha
 import com.example.ui.theme.glassBlur
 import com.example.ui.theme.glassTextFieldColors
 import com.example.ui.theme.isDarkAppTheme
+import com.example.ui.theme.tactile3dSurface
+import com.example.ui.theme.vividPaletteFor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -436,14 +443,19 @@ fun CatalogScreen(
                                     textAlign = TextAlign.Center,
                                 )
                                 if (itemsState.data.isEmpty() || (!isPastDateLocked && activeDayKey < todayKey && searchQuery.isBlank() && catalogFilter == CatalogFilter.ALL)) {
-                                    Button(
+                                    Tactile3dButton(
                                         onClick = onAddNewItem,
+                                        tone = VividTone.EMERALD,
                                         shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
                                         modifier = Modifier.height(48.dp),
                                     ) {
                                         Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                                         Spacer(Modifier.width(8.dp))
-                                        Text(stringResource(R.string.add_item))
+                                        Text(
+                                            text = stringResource(R.string.add_item),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold,
+                                        )
                                     }
                                 }
                             }
@@ -540,13 +552,36 @@ private fun CatalogStockHeaderCard(
         null
     }
 
+    val indigoPalette = vividPaletteFor(VividTone.INDIGO)
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp)
-            .glassBlur(shape = cardShape)
+            .shadow(
+                elevation = 12.dp,
+                shape = cardShape,
+                clip = false,
+                ambientColor = indigoPalette.glow.copy(alpha = 0.45f),
+                spotColor = indigoPalette.glow.copy(alpha = 0.65f),
+            )
+            .clip(cardShape)
+            .background(
+                brush = Brush.linearGradient(
+                    colors = listOf(Color(0xFF0A1D3B), Color(0xFF132D58), Color(0xFF091830)),
+                ),
+                shape = cardShape,
+            )
             .border(
-                border = fluentCardBorder(),
+                border = BorderStroke(
+                    width = 1.25.dp,
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.45f),
+                            Color(0xFF38BDF8).copy(alpha = 0.24f),
+                            Color.Black.copy(alpha = 0.50f),
+                        ),
+                    ),
+                ),
                 shape = cardShape,
             )
             .testTag("catalog_stock_header_card"),
@@ -557,18 +592,18 @@ private fun CatalogStockHeaderCard(
             placeholder = previewPainter,
             error = previewPainter,
             contentScale = ContentScale.Crop,
-            alpha = 0.34f,
+            alpha = 0.36f,
             modifier = Modifier.matchParentSize(),
         )
-        val scrimColor = if (isDarkAppTheme()) Color(0xFF0A0B0E) else Color(0xFF081220)
+        val scrimColor = if (isDarkAppTheme()) Color(0xFF08101E) else Color(0xFF07162C)
         Box(
             modifier = Modifier
                 .matchParentSize()
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            scrimColor.copy(alpha = if (isDarkAppTheme()) 0.44f else 0.36f),
-                            scrimColor.copy(alpha = if (isDarkAppTheme()) 0.58f else 0.50f),
+                            scrimColor.copy(alpha = if (isDarkAppTheme()) 0.42f else 0.34f),
+                            scrimColor.copy(alpha = if (isDarkAppTheme()) 0.58f else 0.48f),
                         )
                     )
                 ),
@@ -650,20 +685,14 @@ private fun CatalogStockHeaderCard(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.weight(1f),
                 ) {
-                    Surface(
+                    Tactile3dIconTile(
+                        tone = VividTone.AMBER,
+                        size = 44.dp,
                         shape = fluentControlShape(defaultRadius = 12.dp, fluentRadius = 6.dp),
-                        color = Color.White.copy(alpha = 0.18f),
-                        modifier = Modifier.size(42.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_flat_scale),
-                                contentDescription = null,
-                                tint = Color.Unspecified,
-                                modifier = Modifier.size(24.dp),
-                            )
-                        }
-                    }
+                        elevation = 6.dp,
+                        iconRes = R.drawable.ic_flat_scale,
+                        iconSize = 24.dp,
+                    )
                     Text(
                         text = formatStockHeaderTitle(items),
                         style = MaterialTheme.typography.titleSmall,
@@ -745,30 +774,23 @@ private fun StockItemCard(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.weight(1f),
                 ) {
-                    Surface(
-                        shape = fluentControlShape(defaultRadius = 12.dp, fluentRadius = 6.dp),
-                        color = fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.56f),
-                        modifier = Modifier.size(44.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                painter = painterResource(
-                                    id = if (item.isFinishedGood) {
-                                        R.drawable.ic_flat_production
-                                    } else {
-                                        R.drawable.ic_flat_catalog
-                                    }
-                                ),
-                                contentDescription = null,
-                                tint = Color.Unspecified,
-                                modifier = Modifier.size(26.dp),
-                            )
-                        }
-                    }
+                    Tactile3dIconTile(
+                        tone = if (item.isFinishedGood) VividTone.TEAL else VividTone.ROYAL_BLUE,
+                        size = 44.dp,
+                        shape = fluentControlShape(defaultRadius = 13.dp, fluentRadius = 6.dp),
+                        elevation = 5.dp,
+                        iconRes = if (item.isFinishedGood) {
+                            R.drawable.ic_flat_production
+                        } else {
+                            R.drawable.ic_flat_catalog
+                        },
+                        iconSize = 26.dp,
+                    )
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             text = item.name,
                             style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -832,23 +854,29 @@ private fun StockItemCard(
                 }
 
                 if (item.isFinishedGood) {
-                    Surface(
+                    Tactile3dPillBadge(
+                        tone = VividTone.TEAL,
                         shape = fluentControlShape(defaultRadius = 12.dp, fluentRadius = 6.dp),
-                        color = fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.56f),
                     ) {
                         Text(
                             text = formatKgDecimal(calculatedFinishedKg),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                         )
                     }
                 } else {
+                    val dockShape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp)
+                    val dockBg = fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.56f)
                     Surface(
-                        shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
-                        color = fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.56f),
+                        shape = dockShape,
+                        color = dockBg,
                         contentColor = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.tactile3dSurface(
+                            shape = dockShape,
+                            baseColor = dockBg,
+                            elevation = 4.dp,
+                        ),
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,

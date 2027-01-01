@@ -92,6 +92,13 @@ import com.example.ui.components.EditSaleDialog
 import com.example.ui.components.ExpenseFormDialog
 import com.example.ui.components.formatRupiah
 import com.example.ui.theme.LocalInsideOverlayWindow
+import com.example.ui.theme.Tactile3dButton
+import com.example.ui.theme.Tactile3dIconTile
+import com.example.ui.theme.Tactile3dPillBadge
+import com.example.ui.theme.VividCoralMid
+import com.example.ui.theme.VividRoyalBlueMid
+import com.example.ui.theme.VividTealMid
+import com.example.ui.theme.VividTone
 import com.example.ui.theme.fluentCardShape
 import com.example.ui.theme.fluentControlShape
 import com.example.ui.theme.fluentDialogBorderModifier
@@ -104,6 +111,10 @@ import com.example.ui.theme.fluentGlassAlpha
 import com.example.ui.theme.fluentHairlineDividerColor
 import com.example.ui.theme.glassBlur
 import com.example.ui.theme.isDarkAppTheme
+import com.example.ui.theme.tactile3dHeroSurface
+import com.example.ui.theme.tactile3dSurface
+import com.example.ui.theme.vividPaletteFor
+import androidx.compose.ui.graphics.Brush
 import com.google.firebase.Timestamp
 import kotlinx.coroutines.delay
 
@@ -689,6 +700,14 @@ private fun CalendarFullTopBar(
                 tint = MaterialTheme.colorScheme.onBackground,
             )
         }
+        Tactile3dIconTile(
+            tone = VividTone.ROYAL_BLUE,
+            size = 38.dp,
+            shape = RoundedCornerShape(12.dp),
+            elevation = 6.dp,
+            iconRes = R.drawable.ic_flat_calendar,
+            iconSize = 22.dp,
+        )
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = "Kalender Penuh",
@@ -706,9 +725,11 @@ private fun CalendarFullTopBar(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        FilledTonalButton(
+        Tactile3dButton(
             onClick = onJumpToday,
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+            tone = VividTone.OCEAN,
+            shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 8.dp),
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
             modifier = Modifier
                 .heightIn(min = 48.dp)
                 .testTag("calendar_today_button"),
@@ -722,6 +743,7 @@ private fun CalendarFullTopBar(
             Text(
                 text = "Hari Ini",
                 style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
             )
         }
     }
@@ -816,19 +838,19 @@ internal fun MonthSummaryStrip(summary: CalendarMonthSummary) {
         SummaryMetricTile(
             label = "Penjualan",
             value = formatRupiah(summary.salesRevenue),
-            accent = MaterialTheme.colorScheme.primary,
+            tone = VividTone.ROYAL_BLUE,
             modifier = Modifier.weight(1f),
         )
         SummaryMetricTile(
             label = "Mutasi Stok",
             value = "${summary.movementCount} aktv",
-            accent = MaterialTheme.colorScheme.tertiary,
+            tone = VividTone.TEAL,
             modifier = Modifier.weight(1f),
         )
         SummaryMetricTile(
             label = "Pengeluaran",
             value = formatRupiah(summary.expenseTotal),
-            accent = MaterialTheme.colorScheme.error,
+            tone = VividTone.CORAL,
             modifier = Modifier.weight(1f),
         )
     }
@@ -838,33 +860,34 @@ internal fun MonthSummaryStrip(summary: CalendarMonthSummary) {
 private fun SummaryMetricTile(
     label: String,
     value: String,
-    accent: Color,
+    tone: VividTone,
     modifier: Modifier = Modifier,
 ) {
-    val tileShape = fluentCardShape(defaultRadius = 16.dp, fluentRadius = 8.dp)
-    Card(
-        shape = tileShape,
-        colors = CardDefaults.cardColors(
-            containerColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
-            contentColor = MaterialTheme.colorScheme.onSurface,
+    val palette = vividPaletteFor(tone)
+    val tileShape = fluentCardShape(defaultRadius = 18.dp, fluentRadius = 8.dp)
+    Box(
+        modifier = modifier.tactile3dSurface(
+            shape = tileShape,
+            baseColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+            elevation = 6.dp,
+            accentGlow = palette.glow.copy(alpha = 0.25f),
         ),
-        border = fluentCardBorder(),
-        modifier = modifier.glassBlur(shape = tileShape),
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(accent),
-                )
+            Box(
+                modifier = Modifier
+                    .width(4.dp)
+                    .height(28.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(Brush.verticalGradient(listOf(palette.top, palette.bottom))),
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = label,
                     style = MaterialTheme.typography.labelSmall,
@@ -872,14 +895,15 @@ private fun SummaryMetricTile(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isDarkAppTheme()) palette.top else palette.bottom,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
-            Text(
-                text = value,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
     }
 }
@@ -974,9 +998,9 @@ internal fun FullMonthGridCard(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                LegendDotItem(color = MaterialTheme.colorScheme.primary, label = "Penjualan")
-                LegendDotItem(color = MaterialTheme.colorScheme.tertiary, label = "Mutasi Stok")
-                LegendDotItem(color = MaterialTheme.colorScheme.error, label = "Pengeluaran")
+                LegendDotItem(color = VividRoyalBlueMid, label = "Penjualan")
+                LegendDotItem(color = VividTealMid, label = "Mutasi Stok")
+                LegendDotItem(color = VividCoralMid, label = "Pengeluaran")
             }
         }
     }
@@ -994,26 +1018,29 @@ private fun CalendarDayCell(
     tagPrefix: String = "calendar_day_",
     modifier: Modifier = Modifier,
 ) {
-    val isDark = isDarkAppTheme()
-    val shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp)
-    val containerColor = when {
-        isSelected && isDark -> fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.78f)
-        isSelected -> MaterialTheme.colorScheme.primaryContainer
-        isToday && isDark -> fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.56f)
-        isToday -> fluentGlassAlpha(MaterialTheme.colorScheme.secondaryContainer, 0.55f)
-        cell.inCurrentMonth -> Color.Transparent
-        else -> fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainer, 0.35f)
-    }
-    val borderModifier = when {
-        isSelected -> Modifier.border(BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary), shape)
-        isToday -> Modifier.border(BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)), shape)
+    val shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 8.dp)
+    val selectedPalette = vividPaletteFor(VividTone.PRIMARY)
+    val cellSurfaceModifier = when {
+        isSelected -> Modifier.tactile3dHeroSurface(
+            tone = VividTone.PRIMARY,
+            shape = shape,
+            elevation = 6.dp,
+        )
+        isToday -> Modifier.tactile3dSurface(
+            shape = shape,
+            baseColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            elevation = 3.dp,
+            selected = true,
+        )
+        cell.inCurrentMonth -> Modifier.clip(shape)
         else -> Modifier
+            .clip(shape)
+            .background(fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainer, 0.35f))
     }
     val textColor = when {
-        isSelected && isDark -> MaterialTheme.colorScheme.primary
-        isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
+        isSelected -> selectedPalette.onAccent
         !cell.inCurrentMonth -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
-        cell.isSunday -> MaterialTheme.colorScheme.error
+        cell.isSunday -> VividCoralMid
         isToday -> MaterialTheme.colorScheme.primary
         else -> MaterialTheme.colorScheme.onSurface
     }
@@ -1021,9 +1048,7 @@ private fun CalendarDayCell(
     Box(
         modifier = modifier
             .heightIn(min = 52.dp)
-            .clip(shape)
-            .background(containerColor)
-            .then(borderModifier)
+            .then(cellSurfaceModifier)
             .clickable(onClick = onClick)
             .padding(vertical = 6.dp, horizontal = 2.dp)
             .testTag("$tagPrefix${cell.dayKey.year}_${cell.dayKey.month0 + 1}_${cell.dayKey.day}"),
@@ -1049,7 +1074,7 @@ private fun CalendarDayCell(
                         modifier = Modifier
                             .size(5.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary),
+                            .background(if (isSelected) selectedPalette.onAccent else VividRoyalBlueMid),
                     )
                 }
                 if (hasMovements) {
@@ -1057,7 +1082,7 @@ private fun CalendarDayCell(
                         modifier = Modifier
                             .size(5.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.tertiary),
+                            .background(if (isSelected) selectedPalette.onAccent else VividTealMid),
                     )
                 }
                 if (hasExpenses) {
@@ -1065,7 +1090,7 @@ private fun CalendarDayCell(
                         modifier = Modifier
                             .size(5.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.error),
+                            .background(if (isSelected) selectedPalette.onAccent else VividCoralMid),
                     )
                 }
             }
@@ -1145,16 +1170,15 @@ internal fun SelectedDayHeaderCard(
                     )
                 }
                 if (isToday) {
-                    Surface(
-                        shape = fluentControlShape(defaultRadius = 8.dp, fluentRadius = 4.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
+                    Tactile3dPillBadge(
+                        tone = VividTone.OCEAN,
+                        shape = fluentControlShape(defaultRadius = 10.dp, fluentRadius = 6.dp),
                     ) {
                         Text(
                             text = "Hari Ini",
                             style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         )
                     }
                 }
@@ -1162,48 +1186,47 @@ internal fun SelectedDayHeaderCard(
 
             if (bucket.salesRevenue > 0L || bucket.expenseTotal > 0L || bucket.movementCount > 0) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (bucket.salesRevenue > 0L) {
-                        Surface(
-                            shape = fluentControlShape(defaultRadius = 10.dp, fluentRadius = 4.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                        Tactile3dPillBadge(
+                            tone = VividTone.ROYAL_BLUE,
+                            shape = fluentControlShape(defaultRadius = 10.dp, fluentRadius = 6.dp),
                         ) {
                             Text(
                                 text = "Omzet: ${formatRupiah(bucket.salesRevenue)}",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                             )
                         }
                     }
                     if (bucket.expenseTotal > 0L) {
-                        Surface(
-                            shape = fluentControlShape(defaultRadius = 10.dp, fluentRadius = 4.dp),
-                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.75f),
+                        Tactile3dPillBadge(
+                            tone = VividTone.CORAL,
+                            shape = fluentControlShape(defaultRadius = 10.dp, fluentRadius = 6.dp),
                         ) {
                             Text(
                                 text = "Biaya: ${formatRupiah(bucket.expenseTotal)}",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                             )
                         }
                     }
                     if (bucket.movementCount > 0) {
-                        Surface(
-                            shape = fluentControlShape(defaultRadius = 10.dp, fluentRadius = 4.dp),
-                            color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.75f),
+                        Tactile3dPillBadge(
+                            tone = VividTone.TEAL,
+                            shape = fluentControlShape(defaultRadius = 10.dp, fluentRadius = 6.dp),
                         ) {
                             Text(
                                 text = "${bucket.movementCount} mutasi",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                             )
                         }
                     }
@@ -1211,10 +1234,19 @@ internal fun SelectedDayHeaderCard(
             }
 
             if (isPastDateLocked) {
+                val lockShape = fluentControlShape(defaultRadius = 12.dp, fluentRadius = 8.dp)
+                val amberGlow = vividPaletteFor(VividTone.AMBER).glow
                 Surface(
-                    shape = fluentControlShape(defaultRadius = 10.dp, fluentRadius = 6.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
-                    modifier = Modifier.testTag("calendar_day_past_date_locked_notice"),
+                    shape = lockShape,
+                    color = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainer),
+                    modifier = Modifier
+                        .tactile3dSurface(
+                            shape = lockShape,
+                            baseColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainer),
+                            elevation = 4.dp,
+                            accentGlow = amberGlow.copy(alpha = 0.28f),
+                        )
+                        .testTag("calendar_day_past_date_locked_notice"),
                 ) {
                     Row(
                         modifier = Modifier
@@ -1223,16 +1255,19 @@ internal fun SelectedDayHeaderCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Lock,
+                        Tactile3dIconTile(
+                            tone = VividTone.AMBER,
+                            size = 28.dp,
+                            shape = RoundedCornerShape(8.dp),
+                            elevation = 4.dp,
+                            icon = Icons.Filled.Lock,
+                            iconSize = 15.dp,
                             contentDescription = "Tanggal lalu terkunci",
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.size(16.dp),
                         )
                         Text(
                             text = "Transaksi tanggal lalu dikunci di Pengaturan.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                 }
@@ -1246,9 +1281,10 @@ internal fun SelectedDayHeaderCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (onAddExpenseClick != null) {
-                        FilledTonalButton(
+                        Tactile3dButton(
                             onClick = onAddExpenseClick,
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            tone = VividTone.CORAL,
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                             modifier = Modifier
                                 .heightIn(min = 48.dp)
                                 .testTag("calendar_day_add_expense_button"),
@@ -1259,48 +1295,42 @@ internal fun SelectedDayHeaderCard(
                                 modifier = Modifier.size(16.dp),
                             )
                             Spacer(Modifier.width(4.dp))
-                            Text("Biaya")
+                            Text("Biaya", fontWeight = FontWeight.SemiBold)
                         }
                     }
                     if (onOpenSalesForDay != null) {
-                        OutlinedButton(
+                        Tactile3dButton(
                             onClick = onOpenSalesForDay,
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            tone = VividTone.ROYAL_BLUE,
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                             modifier = Modifier
                                 .heightIn(min = 48.dp)
                                 .testTag("calendar_day_open_sales_button"),
                         ) {
-                            Text("Kelola Penjualan")
+                            Text("Kelola Penjualan", fontWeight = FontWeight.SemiBold)
                         }
                     }
                     if (onOpenHistoryForDay != null) {
-                        OutlinedButton(
+                        Tactile3dButton(
                             onClick = onOpenHistoryForDay,
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            tone = VividTone.TEAL,
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                             modifier = Modifier
                                 .heightIn(min = 48.dp)
                                 .testTag("calendar_day_open_history_button"),
                         ) {
-                            Text("Kelola Mutasi")
+                            Text("Kelola Mutasi", fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
             }
 
-            val isDarkCalChips = isDarkAppTheme()
+            val primaryPalette = vividPaletteFor(VividTone.PRIMARY)
             val chipColors = FilterChipDefaults.filterChipColors(
-                containerColor = fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainer, 0.54f),
+                containerColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainer),
                 labelColor = MaterialTheme.colorScheme.onSurface,
-                selectedContainerColor = if (isDarkCalChips) {
-                    fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.78f)
-                } else {
-                    fluentGlassAlpha(MaterialTheme.colorScheme.primaryContainer, 0.82f)
-                },
-                selectedLabelColor = if (isDarkCalChips) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onPrimaryContainer
-                },
+                selectedContainerColor = primaryPalette.mid,
+                selectedLabelColor = primaryPalette.onAccent,
             )
             Row(
                 modifier = Modifier
@@ -1328,15 +1358,15 @@ internal fun CalendarActivityRowCard(
     onEdit: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
 ) {
-    val iconRes = when (item.kind) {
-        CalendarActivityKind.SALE -> R.drawable.ic_flat_sales
-        CalendarActivityKind.MOVEMENT_IN -> R.drawable.ic_flat_stock_in
-        CalendarActivityKind.MOVEMENT_OUT -> R.drawable.ic_flat_stock_out
-        CalendarActivityKind.MOVEMENT_ADJUST -> R.drawable.ic_flat_stock_adjust
-        CalendarActivityKind.EXPENSE -> R.drawable.ic_flat_expense
+    val (iconRes, iconTone) = when (item.kind) {
+        CalendarActivityKind.SALE -> Pair(R.drawable.ic_flat_sales, VividTone.EMERALD)
+        CalendarActivityKind.MOVEMENT_IN -> Pair(R.drawable.ic_flat_stock_in, VividTone.EMERALD)
+        CalendarActivityKind.MOVEMENT_OUT -> Pair(R.drawable.ic_flat_stock_out, VividTone.CORAL)
+        CalendarActivityKind.MOVEMENT_ADJUST -> Pair(R.drawable.ic_flat_stock_adjust, VividTone.INDIGO)
+        CalendarActivityKind.EXPENSE -> Pair(R.drawable.ic_flat_expense, VividTone.CORAL)
     }
 
-    val rowCardShape = fluentCardShape(defaultRadius = 16.dp, fluentRadius = 8.dp)
+    val rowCardShape = fluentCardShape(defaultRadius = 18.dp, fluentRadius = 8.dp)
     Card(
         shape = rowCardShape,
         colors = CardDefaults.cardColors(
@@ -1358,22 +1388,16 @@ internal fun CalendarActivityRowCard(
                     bottom = 12.dp,
                 ),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.56f),
-                modifier = Modifier.size(40.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        painter = painterResource(id = iconRes),
-                        contentDescription = null,
-                        tint = Color.Unspecified,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-            }
+            Tactile3dIconTile(
+                tone = iconTone,
+                size = 42.dp,
+                shape = RoundedCornerShape(14.dp),
+                elevation = 6.dp,
+                iconRes = iconRes,
+                iconSize = 23.dp,
+            )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = item.title,
@@ -1391,15 +1415,12 @@ internal fun CalendarActivityRowCard(
                 )
             }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                val amountTonePalette = vividPaletteFor(iconTone)
                 Text(
                     text = item.amountText,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
-                    color = if (item.kind == CalendarActivityKind.EXPENSE) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    },
+                    color = if (isDarkAppTheme()) amountTonePalette.top else amountTonePalette.bottom,
                 )
                 Text(
                     text = item.timeText,
@@ -1443,7 +1464,7 @@ internal fun CalendarActivityRowCard(
 
 @Composable
 internal fun EmptyDayActivityCard(activeFilter: CalendarFilter) {
-    val emptyCardShape = fluentCardShape(defaultRadius = 18.dp, fluentRadius = 8.dp)
+    val emptyCardShape = fluentCardShape(defaultRadius = 20.dp, fluentRadius = 10.dp)
     Card(
         shape = emptyCardShape,
         colors = CardDefaults.cardColors(
@@ -1460,13 +1481,15 @@ internal fun EmptyDayActivityCard(activeFilter: CalendarFilter) {
                 .fillMaxWidth()
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_flat_empty_event),
-                contentDescription = null,
-                tint = Color.Unspecified,
-                modifier = Modifier.size(42.dp),
+            Tactile3dIconTile(
+                tone = VividTone.VIOLET,
+                size = 56.dp,
+                shape = CircleShape,
+                elevation = 8.dp,
+                iconRes = R.drawable.ic_flat_empty_event,
+                iconSize = 30.dp,
             )
             Text(
                 text = if (activeFilter == CalendarFilter.ALL) {
@@ -1475,6 +1498,7 @@ internal fun EmptyDayActivityCard(activeFilter: CalendarFilter) {
                     "Tidak ada ${activeFilter.label.lowercase()} pada tanggal ini"
                 },
                 style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
             )
             Text(
@@ -1542,32 +1566,35 @@ internal fun MonthYearPickerDialog(
                             for (colIndex in 0 until 3) {
                                 val mIndex = rowIndex * 3 + colIndex
                                 val selected = mIndex == month0
-                                val monthTileShape = fluentControlShape(defaultRadius = 12.dp, fluentRadius = 6.dp)
-                                Surface(
-                                    shape = monthTileShape,
-                                    color = if (selected) {
-                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.84f)
-                                    } else {
-                                        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.56f)
-                                    },
-                                border = if (selected) {
-                                    BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+                                val monthTileShape = fluentControlShape(defaultRadius = 12.dp, fluentRadius = 8.dp)
+                                val selectedPalette = vividPaletteFor(VividTone.PRIMARY)
+                                val tileModifier = if (selected) {
+                                    Modifier.tactile3dHeroSurface(
+                                        tone = VividTone.PRIMARY,
+                                        shape = monthTileShape,
+                                        elevation = 6.dp,
+                                    )
                                 } else {
-                                    fluentCardBorder()
-                                },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = 48.dp)
-                                    .clip(monthTileShape)
-                                    .clickable { month0 = mIndex },
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
+                                    Modifier.tactile3dSurface(
+                                        shape = monthTileShape,
+                                        baseColor = fluentDialogContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh),
+                                        elevation = 3.dp,
+                                    )
+                                }
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 48.dp)
+                                        .then(tileModifier)
+                                        .clickable { month0 = mIndex },
+                                ) {
                                     Text(
                                         text = formatMonthShortLabel(mIndex),
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                         color = if (selected) {
-                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                            selectedPalette.onAccent
                                         } else {
                                             MaterialTheme.colorScheme.onSurface
                                         },
@@ -1576,7 +1603,6 @@ internal fun MonthYearPickerDialog(
                             }
                         }
                     }
-                }
             }
         }
         },

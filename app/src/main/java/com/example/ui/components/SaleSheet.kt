@@ -46,8 +46,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -73,6 +75,9 @@ import com.example.ui.theme.isDarkAppTheme
 import com.example.ui.screens.todayCalendarDayKey
 import com.google.firebase.Timestamp
 import com.example.ui.theme.LocalInsideOverlayWindow
+import com.example.ui.theme.Tactile3dButton
+import com.example.ui.theme.Tactile3dIconTile
+import com.example.ui.theme.VividTone
 import com.example.ui.theme.clearOnPress
 import com.example.ui.theme.fluentCardContainerColor
 import com.example.ui.theme.fluentCardShape
@@ -86,6 +91,9 @@ import com.example.ui.theme.fluentSheetContainerColor
 import com.example.ui.theme.fluentSheetShape
 import com.example.ui.theme.fluentSurfaceBorder
 import com.example.ui.theme.glassTextFieldColors
+import com.example.ui.theme.tactile3dHeroSurface
+import com.example.ui.theme.tactile3dSurface
+import com.example.ui.theme.vividPaletteFor
 import kotlin.math.roundToLong
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -155,10 +163,24 @@ fun SaleFormSheet(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = "Input Penjualan",
-                        style = MaterialTheme.typography.titleLarge,
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Tactile3dIconTile(
+                            tone = VividTone.EMERALD,
+                            size = 40.dp,
+                            shape = RoundedCornerShape(12.dp),
+                            elevation = 6.dp,
+                            icon = Icons.Filled.PointOfSale,
+                            iconSize = 20.dp,
+                        )
+                        Text(
+                            text = "Input Penjualan",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Filled.Close, contentDescription = "Tutup input penjualan")
                     }
@@ -168,10 +190,10 @@ fun SaleFormSheet(
                     val emptyCardShape = fluentCardShape(defaultRadius = 16.dp, fluentRadius = 8.dp)
                     Surface(
                         shape = emptyCardShape,
-                        color = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+                        color = Color.Transparent,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .fluentSurfaceBorder(emptyCardShape),
+                            .tactile3dSurface(shape = emptyCardShape, elevation = 6.dp),
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
@@ -182,8 +204,9 @@ fun SaleFormSheet(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            FilledTonalButton(
+                            Tactile3dButton(
                                 onClick = onGoToProduction,
+                                tone = VividTone.VIOLET,
                                 shape = fluentControlShape(defaultRadius = 12.dp, fluentRadius = 6.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -192,7 +215,7 @@ fun SaleFormSheet(
                             ) {
                                 Icon(Icons.Filled.Factory, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Buka Menu Bahan Jadi")
+                                Text("Buka Menu Bahan Jadi", fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -258,10 +281,10 @@ fun SaleFormSheet(
                 val stockPreviewShape = fluentCardShape(defaultRadius = 12.dp, fluentRadius = 6.dp)
                 Surface(
                     shape = stockPreviewShape,
-                    color = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+                    color = Color.Transparent,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .fluentSurfaceBorder(stockPreviewShape),
+                        .tactile3dSurface(shape = stockPreviewShape, elevation = 4.dp),
                 ) {
                     Row(
                         modifier = Modifier
@@ -346,23 +369,29 @@ fun SaleFormSheet(
                 }
 
                 val isDark = isDarkAppTheme()
+                val emeraldPalette = vividPaletteFor(VividTone.EMERALD)
                 val totalPreviewShape = fluentCardShape(defaultRadius = 14.dp, fluentRadius = 8.dp)
-                val totalContentColor = if (isDark) {
-                    MaterialTheme.colorScheme.onSurface
+                val totalContentColor = if (isDark) MaterialTheme.colorScheme.onSurface else Color.White
+                val totalSurfaceMod = if (isDark) {
+                    Modifier.tactile3dSurface(
+                        shape = totalPreviewShape,
+                        elevation = 8.dp,
+                        accentGlow = emeraldPalette.glow,
+                    )
                 } else {
-                    MaterialTheme.colorScheme.onPrimaryContainer
+                    Modifier.tactile3dHeroSurface(
+                        tone = VividTone.EMERALD,
+                        shape = totalPreviewShape,
+                        elevation = 10.dp,
+                    )
                 }
                 Surface(
                     shape = totalPreviewShape,
-                    color = if (isDark) {
-                        fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.72f)
-                    } else {
-                        fluentGlassAlpha(MaterialTheme.colorScheme.primaryContainer, 0.78f)
-                    },
+                    color = Color.Transparent,
                     contentColor = totalContentColor,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .fluentSurfaceBorder(totalPreviewShape),
+                        .then(totalSurfaceMod),
                 ) {
                     Column(
                         modifier = Modifier
@@ -378,20 +407,21 @@ fun SaleFormSheet(
                             Text(
                                 text = "Total Penjualan",
                                 style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
                                 color = totalContentColor,
                             )
                             Text(
                                 text = if (computedTotal != null) formatRupiah(computedTotal) else "Melebihi batas",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isDark) MaterialTheme.colorScheme.primary else totalContentColor,
+                                color = if (isDark) emeraldPalette.top else Color.White,
                             )
                         }
                         if (parsedQty > 0L) {
                             Text(
                                 text = "Mengambil ${formatKgDecimal(rawUsedPreviewKg)} dari bahan baku",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = totalContentColor.copy(alpha = 0.94f),
+                                color = totalContentColor.copy(alpha = 0.90f),
                             )
                         }
                     }
@@ -438,7 +468,7 @@ fun SaleFormSheet(
                     )
                 }
 
-                Button(
+                Tactile3dButton(
                     onClick = {
                         val target = selectedItem
                         val qty = quantityText.toLongOrNull()
@@ -470,6 +500,7 @@ fun SaleFormSheet(
                         }
                     },
                     enabled = !isSaving,
+                    tone = VividTone.EMERALD,
                     shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -481,6 +512,7 @@ fun SaleFormSheet(
                     Text(
                         text = if (isSaving) "Menyimpan..." else "Simpan Penjualan",
                         style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
                     )
                 }
             }
@@ -538,10 +570,24 @@ fun QuickSalePriceDialog(
         textContentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fluentDialogBorderModifier(dialogShape),
         title = {
-            Text(
-                text = item.name,
-                style = MaterialTheme.typography.titleLarge,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Tactile3dIconTile(
+                    tone = VividTone.EMERALD,
+                    size = 38.dp,
+                    shape = RoundedCornerShape(12.dp),
+                    elevation = 6.dp,
+                    icon = Icons.Filled.PointOfSale,
+                    iconSize = 18.dp,
+                )
+                Text(
+                    text = item.name,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
         },
         text = {
             CompositionLocalProvider(LocalInsideOverlayWindow provides true) {
@@ -641,7 +687,7 @@ fun QuickSalePriceDialog(
                             .testTag("quick_sale_price_input"),
                     )
 
-                    FilledTonalIconButton(
+                    Tactile3dButton(
                         onClick = {
                             val parsed = priceText.toLongOrNull()
                             val nextRawNeededKg = if (parsed != null && parsed in 1L..100_000_000_000L) {
@@ -678,6 +724,9 @@ fun QuickSalePriceDialog(
                             }
                         },
                         enabled = !isSaving,
+                        tone = VividTone.OCEAN,
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(0.dp),
                         modifier = Modifier
                             .size(52.dp)
                             .testTag("quick_sale_add_tx_button"),
@@ -709,7 +758,7 @@ fun QuickSalePriceDialog(
             }
         },
         confirmButton = {
-            Button(
+            Tactile3dButton(
                 onClick = {
                     val currentPrice = if (priceText.isBlank()) null else priceText.toLongOrNull()
                     val error = when {
@@ -721,7 +770,7 @@ fun QuickSalePriceDialog(
                     }
                     if (error != null) {
                         validationError = error
-                        return@Button
+                        return@Tactile3dButton
                     }
                     val finalPrices = if (currentPrice != null) queuedPrices + currentPrice else queuedPrices
                     val totalRawNeededKg = roundKgValue(
@@ -742,9 +791,14 @@ fun QuickSalePriceDialog(
                     }
                 },
                 enabled = !isSaving,
+                tone = VividTone.EMERALD,
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
                 modifier = Modifier.testTag("quick_sale_save_button"),
             ) {
-                Text(if (isSaving) "Menyimpan..." else "Simpan")
+                Text(
+                    text = if (isSaving) "Menyimpan..." else "Simpan",
+                    fontWeight = FontWeight.Bold,
+                )
             }
         },
         dismissButton = {
@@ -837,10 +891,24 @@ fun EditSaleDialog(
         textContentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fluentDialogBorderModifier(dialogShape),
         title = {
-            Text(
-                text = "Edit ${sale.itemName}",
-                style = MaterialTheme.typography.titleLarge,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Tactile3dIconTile(
+                    tone = VividTone.ROYAL_BLUE,
+                    size = 38.dp,
+                    shape = RoundedCornerShape(12.dp),
+                    elevation = 6.dp,
+                    icon = Icons.Filled.PointOfSale,
+                    iconSize = 18.dp,
+                )
+                Text(
+                    text = "Edit ${sale.itemName}",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
         },
         text = {
             CompositionLocalProvider(LocalInsideOverlayWindow provides true) {
@@ -1059,9 +1127,9 @@ fun EditSaleDialog(
             }
         },
         confirmButton = {
-            Button(
+            Tactile3dButton(
                 onClick = {
-                    if (isPastRecordLocked) return@Button
+                    if (isPastRecordLocked) return@Tactile3dButton
                     val qtyKg = parseDecimalKgInput(quantityText)
                     val unitPrice = unitPriceText.toLongOrNull()
                     val total = totalPriceText.toLongOrNull()
@@ -1089,9 +1157,14 @@ fun EditSaleDialog(
                     }
                 },
                 enabled = !isSaving && !isPastRecordLocked,
+                tone = VividTone.ROYAL_BLUE,
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
                 modifier = Modifier.testTag("edit_sale_save_button"),
             ) {
-                Text(if (isSaving) "Menyimpan..." else "Simpan")
+                Text(
+                    text = if (isSaving) "Menyimpan..." else "Simpan",
+                    fontWeight = FontWeight.Bold,
+                )
             }
         },
         dismissButton = {
@@ -1154,10 +1227,24 @@ fun ExpenseFormDialog(
         textContentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fluentDialogBorderModifier(dialogShape),
         title = {
-            Text(
-                text = if (isEdit) "Edit Pengeluaran" else "Tambah Pengeluaran",
-                style = MaterialTheme.typography.titleLarge,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Tactile3dIconTile(
+                    tone = VividTone.CORAL,
+                    size = 38.dp,
+                    shape = RoundedCornerShape(12.dp),
+                    elevation = 6.dp,
+                    icon = Icons.Filled.Add,
+                    iconSize = 18.dp,
+                )
+                Text(
+                    text = if (isEdit) "Edit Pengeluaran" else "Tambah Pengeluaran",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
         },
         text = {
             CompositionLocalProvider(LocalInsideOverlayWindow provides true) {
@@ -1288,9 +1375,9 @@ fun ExpenseFormDialog(
             }
         },
         confirmButton = {
-            Button(
+            Tactile3dButton(
                 onClick = {
-                    if (isPastRecordLocked) return@Button
+                    if (isPastRecordLocked) return@Tactile3dButton
                     val cleanTitle = titleText.trim()
                     val parsedAmount = amountText.toLongOrNull()
                     validationError = when {
@@ -1309,9 +1396,14 @@ fun ExpenseFormDialog(
                     }
                 },
                 enabled = !isSaving && !isPastRecordLocked,
+                tone = VividTone.CORAL,
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
                 modifier = Modifier.testTag("expense_save_button"),
             ) {
-                Text(if (isSaving) "Menyimpan..." else "Simpan")
+                Text(
+                    text = if (isSaving) "Menyimpan..." else "Simpan",
+                    fontWeight = FontWeight.Bold,
+                )
             }
         },
         dismissButton = {

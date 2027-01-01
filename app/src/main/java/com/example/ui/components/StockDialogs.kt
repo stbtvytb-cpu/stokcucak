@@ -49,8 +49,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -76,6 +78,10 @@ import com.example.ui.screens.timestampToDayKey
 import com.example.ui.screens.todayCalendarDayKey
 import com.google.firebase.Timestamp
 import com.example.ui.theme.LocalInsideOverlayWindow
+import com.example.ui.theme.Tactile3dButton
+import com.example.ui.theme.Tactile3dIconTile
+import com.example.ui.theme.Tactile3dPillBadge
+import com.example.ui.theme.VividTone
 import com.example.ui.theme.clearOnPress
 import com.example.ui.theme.fluentCardContainerColor
 import com.example.ui.theme.fluentCardShape
@@ -89,9 +95,10 @@ import com.example.ui.theme.fluentSheetContainerColor
 import com.example.ui.theme.fluentSheetShape
 import com.example.ui.theme.fluentSurfaceBorder
 import com.example.ui.theme.fluentGlassAlpha
-import com.example.ui.theme.glassBlur
 import com.example.ui.theme.glassTextFieldColors
 import com.example.ui.theme.isDarkAppTheme
+import com.example.ui.theme.tactile3dSurface
+import com.example.ui.theme.vividPaletteFor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -172,10 +179,24 @@ fun ItemFormSheet(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = if (isEdit) "Edit Detail Barang" else "Tambah Barang Baru",
-                        style = MaterialTheme.typography.titleLarge,
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Tactile3dIconTile(
+                            tone = if (isEdit) VividTone.OCEAN else VividTone.EMERALD,
+                            size = 40.dp,
+                            shape = RoundedCornerShape(12.dp),
+                            elevation = 6.dp,
+                            icon = if (isEdit) Icons.Filled.Edit else Icons.Filled.Add,
+                            iconSize = 20.dp,
+                        )
+                        Text(
+                            text = if (isEdit) "Edit Detail Barang" else "Tambah Barang Baru",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Filled.Close, contentDescription = "Tutup formulir")
                     }
@@ -401,7 +422,7 @@ fun ItemFormSheet(
                 )
             }
 
-            Button(
+            Tactile3dButton(
                 onClick = {
                     val cleanName = name.trim()
                     val qty = if (isEdit) existingItem!!.quantity else quantityText.ifBlank { "0" }.toLongOrNull()
@@ -431,6 +452,7 @@ fun ItemFormSheet(
                     }
                 },
                 enabled = !isSaving,
+                tone = if (isEdit) VividTone.ROYAL_BLUE else VividTone.EMERALD,
                 shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -444,6 +466,7 @@ fun ItemFormSheet(
                         else -> "Tambahkan ke Inventaris"
                     },
                     style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
                 )
             }
         }
@@ -503,16 +526,40 @@ fun StockAdjustDialog(
         textContentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fluentDialogBorderModifier(dialogShape),
         title = {
-            Column {
-                Text(
-                    text = "Atur Stok Barang",
-                    style = MaterialTheme.typography.titleLarge,
+            val adjustTone = when (selectedType) {
+                MovementType.IN -> VividTone.EMERALD
+                MovementType.OUT -> VividTone.CORAL
+                MovementType.ADJUST -> VividTone.INDIGO
+            }
+            val adjustIcon = when (selectedType) {
+                MovementType.IN -> Icons.Filled.Add
+                MovementType.OUT -> Icons.Filled.Remove
+                MovementType.ADJUST -> Icons.Filled.Tune
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Tactile3dIconTile(
+                    tone = adjustTone,
+                    size = 40.dp,
+                    shape = RoundedCornerShape(12.dp),
+                    elevation = 6.dp,
+                    icon = adjustIcon,
+                    iconSize = 20.dp,
                 )
-                Text(
-                    text = item.name,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column {
+                    Text(
+                        text = "Atur Stok Barang",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = item.name,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         },
         text = {
@@ -692,7 +739,12 @@ fun StockAdjustDialog(
             }
         },
         confirmButton = {
-            Button(
+            val confirmTone = when (selectedType) {
+                MovementType.IN -> VividTone.EMERALD
+                MovementType.OUT -> VividTone.CORAL
+                MovementType.ADJUST -> VividTone.INDIGO
+            }
+            Tactile3dButton(
                 onClick = {
                     val amount = amountText.toLongOrNull()
                     errorMsg = when {
@@ -722,9 +774,14 @@ fun StockAdjustDialog(
                     }
                 },
                 enabled = !isSaving,
+                tone = confirmTone,
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
                 modifier = Modifier.testTag("confirm_adjust_button"),
             ) {
-                Text(if (isSaving) "Menyimpan..." else "Simpan")
+                Text(
+                    text = if (isSaving) "Menyimpan..." else "Simpan",
+                    fontWeight = FontWeight.Bold,
+                )
             }
         },
         dismissButton = {
@@ -832,16 +889,30 @@ fun EditMovementDialog(
         textContentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fluentDialogBorderModifier(dialogShape),
         title = {
-            Column {
-                Text(
-                    text = "Edit Mutasi Stok",
-                    style = MaterialTheme.typography.titleLarge,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Tactile3dIconTile(
+                    tone = VividTone.ROYAL_BLUE,
+                    size = 40.dp,
+                    shape = RoundedCornerShape(12.dp),
+                    elevation = 6.dp,
+                    icon = Icons.Filled.Edit,
+                    iconSize = 20.dp,
                 )
-                Text(
-                    text = movement.itemName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column {
+                    Text(
+                        text = "Edit Mutasi Stok",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = movement.itemName,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         },
         text = {
@@ -1132,9 +1203,9 @@ fun EditMovementDialog(
             }
         },
         confirmButton = {
-            Button(
+            Tactile3dButton(
                 onClick = {
-                    if (isPastRecordLocked) return@Button
+                    if (isPastRecordLocked) return@Tactile3dButton
                     val targetTimestamp = dayKeyToTransactionTimestamp(effectiveSelectedDayKey, movement.createdAt)
                     when {
                         isSaleLinked -> {
@@ -1197,9 +1268,14 @@ fun EditMovementDialog(
                     }
                 },
                 enabled = !isSaving && !isPastRecordLocked,
+                tone = VividTone.ROYAL_BLUE,
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
                 modifier = Modifier.testTag("edit_movement_save_button"),
             ) {
-                Text(if (isSaving) "Menyimpan..." else "Simpan")
+                Text(
+                    text = if (isSaving) "Menyimpan..." else "Simpan",
+                    fontWeight = FontWeight.Bold,
+                )
             }
         },
         dismissButton = {
@@ -1298,16 +1374,30 @@ fun ManualRawRemainingStockDialog(
         textContentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fluentDialogBorderModifier(dialogShape),
         title = {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = "Input Sisa Stok Bahan Baku",
-                    style = MaterialTheme.typography.titleLarge,
+            Row(
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Tactile3dIconTile(
+                    tone = VividTone.TEAL,
+                    size = 40.dp,
+                    shape = RoundedCornerShape(12.dp),
+                    elevation = 6.dp,
+                    icon = Icons.Filled.Tune,
+                    iconSize = 20.dp,
                 )
-                Text(
-                    text = "Selisih dari stok saat ini otomatis dicatat ke bahan baku terpakai (1 sak = $safeSackWeight kg)",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = "Input Sisa Stok Bahan Baku",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = "Selisih dari stok saat ini otomatis dicatat ke bahan baku terpakai (1 sak = $safeSackWeight kg)",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         },
         text = {
@@ -1578,7 +1668,7 @@ fun ManualRawRemainingStockDialog(
             }
         },
         confirmButton = {
-            Button(
+            Tactile3dButton(
                 onClick = {
                     val safeSak = parsedSak
                     val safeKg = parsedKg
@@ -1619,11 +1709,16 @@ fun ManualRawRemainingStockDialog(
                     }
                 },
                 enabled = !isSaving,
+                tone = VividTone.TEAL,
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
                 modifier = Modifier
                     .heightIn(min = 48.dp)
                     .testTag("manual_remaining_save_button"),
             ) {
-                Text(if (isSaving) "Menyimpan..." else "Simpan")
+                Text(
+                    text = if (isSaving) "Menyimpan..." else "Simpan",
+                    fontWeight = FontWeight.Bold,
+                )
             }
         },
         dismissButton = {
@@ -1717,15 +1812,16 @@ fun ItemDetailSheet(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         if (item.sku.isNotBlank()) {
-                            Surface(
+                            Tactile3dPillBadge(
+                                tone = VividTone.INDIGO,
                                 shape = fluentControlShape(defaultRadius = 8.dp, fluentRadius = 4.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.66f),
                             ) {
                                 Text(
                                     text = item.sku,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color.White,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                 )
                             }
                             Spacer(Modifier.height(8.dp))
@@ -1733,6 +1829,7 @@ fun ItemDetailSheet(
                         Text(
                             text = item.name,
                             style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
                         )
                     }
                     IconButton(onClick = onDismiss) {
@@ -1743,10 +1840,10 @@ fun ItemDetailSheet(
                 val detailCardShape = fluentCardShape(defaultRadius = 18.dp, fluentRadius = 8.dp)
                 Surface(
                     shape = detailCardShape,
-                    color = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+                    color = Color.Transparent,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .fluentSurfaceBorder(detailCardShape),
+                        .tactile3dSurface(shape = detailCardShape, elevation = 8.dp),
                 ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -1838,13 +1935,10 @@ fun ItemDetailSheet(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Button(
+                    Tactile3dButton(
                         onClick = { onAdjustStock(MovementType.IN) },
+                        tone = VividTone.EMERALD,
                         shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.tertiary,
-                            contentColor = MaterialTheme.colorScheme.onTertiary,
-                        ),
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp)
@@ -1852,17 +1946,14 @@ fun ItemDetailSheet(
                     ) {
                         Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Masuk")
+                        Text("Masuk", fontWeight = FontWeight.Bold)
                     }
 
-                    Button(
+                    Tactile3dButton(
                         onClick = { onAdjustStock(MovementType.OUT) },
                         enabled = item.quantity > 0L,
+                        tone = VividTone.CORAL,
                         shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.secondary,
-                            contentColor = MaterialTheme.colorScheme.onSecondary,
-                        ),
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp)
@@ -1870,7 +1961,7 @@ fun ItemDetailSheet(
                     ) {
                         Icon(Icons.Filled.Remove, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Keluar")
+                        Text("Keluar", fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -1948,17 +2039,15 @@ fun ItemDetailSheet(
                 }
             },
             confirmButton = {
-                Button(
+                Tactile3dButton(
                     onClick = {
                         showDeleteConfirm = false
                         onDeleteItem()
                     },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError,
-                    ),
+                    tone = VividTone.CORAL,
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
                 ) {
-                    Text("Hapus")
+                    Text("Hapus", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -1988,49 +2077,23 @@ private fun DetailMetric(label: String, value: String) {
 
 @Composable
 fun StockStatusBadge(status: StockHealthStatus) {
-    val isDark = isDarkAppTheme()
-    val (label, lightContainer, lightContent, darkContent) = when (status) {
-        StockHealthStatus.HEALTHY -> Quad4(
-            "Stok Aman",
-            MaterialTheme.colorScheme.tertiaryContainer,
-            MaterialTheme.colorScheme.onTertiaryContainer,
-            MaterialTheme.colorScheme.tertiary,
-        )
-        StockHealthStatus.LOW_STOCK -> Quad4(
-            "Stok Menipis",
-            MaterialTheme.colorScheme.secondaryContainer,
-            MaterialTheme.colorScheme.onSecondaryContainer,
-            MaterialTheme.colorScheme.secondary,
-        )
-        StockHealthStatus.OUT_OF_STOCK -> Quad4(
-            "Stok Habis",
-            MaterialTheme.colorScheme.errorContainer,
-            MaterialTheme.colorScheme.onErrorContainer,
-            MaterialTheme.colorScheme.error,
-        )
+    val (label, tone) = when (status) {
+        StockHealthStatus.HEALTHY -> "Stok Aman" to VividTone.EMERALD
+        StockHealthStatus.LOW_STOCK -> "Stok Menipis" to VividTone.AMBER
+        StockHealthStatus.OUT_OF_STOCK -> "Stok Habis" to VividTone.CORAL
     }
+    val palette = vividPaletteFor(tone)
     val badgeShape = fluentControlShape(defaultRadius = 10.dp, fluentRadius = 4.dp)
-    Surface(
+    Tactile3dPillBadge(
+        tone = tone,
         shape = badgeShape,
-        color = if (isDark) {
-            fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.72f)
-        } else {
-            fluentGlassAlpha(lightContainer, 0.78f)
-        },
-        modifier = Modifier.glassBlur(shape = badgeShape),
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = if (isDark) darkContent else lightContent,
+            fontWeight = FontWeight.Bold,
+            color = palette.onAccent,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
         )
     }
 }
-
-private data class Quad4<A, B, C, D>(
-    val first: A,
-    val second: B,
-    val third: C,
-    val fourth: D,
-)

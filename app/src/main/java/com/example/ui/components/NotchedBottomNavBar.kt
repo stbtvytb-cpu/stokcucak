@@ -59,10 +59,16 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp as colorLerp
 import com.example.ui.screens.AppTab
-import com.example.ui.theme.LocalGlassEnabled
-import com.example.ui.theme.fluentCardBorder
-import com.example.ui.theme.glassBlur
+import com.example.ui.theme.VividTone
+import com.example.ui.theme.vividPaletteFor
 import kotlin.math.roundToInt
 
 private class NotchedNavBarShape(
@@ -263,24 +269,31 @@ fun NotchedBottomNavBar(
     val overhangHeight = 26.dp
     val totalHeight = overhangHeight + barHeight // 90.dp
     val bubbleDiameter = 48.dp
-    val barBorder = fluentCardBorder()
-    val glassEnabled = LocalGlassEnabled.current
     val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
 
-    val dockTintColor = if (glassEnabled) {
-        MaterialTheme.colorScheme.surfaceContainerLow
-    } else if (isLight) {
+    val dockBaseColor = if (isLight) {
         Color.White
     } else {
         MaterialTheme.colorScheme.surfaceContainerLow
     }
+    val dockTopColor = if (isLight) Color.White else colorLerp(dockBaseColor, Color.White, 0.08f)
+    val dockBottomColor = if (isLight) Color(0xFFEAEFF6) else colorLerp(dockBaseColor, Color.Black, 0.20f)
+    val dockBorderBrush = Brush.verticalGradient(
+        colors = if (isLight) {
+            listOf(Color.White, Color(0xFFCBD5E1).copy(alpha = 0.72f))
+        } else {
+            listOf(Color.White.copy(alpha = 0.22f), Color.Black.copy(alpha = 0.65f))
+        },
+    )
 
-    val bubbleBgColor = when {
-        glassEnabled -> MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.88f)
-        isLight -> Color.White
-        else -> MaterialTheme.colorScheme.surfaceContainerHigh
+    val bubbleBaseColor = if (isLight) {
+        Color.White
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
     }
-    val bubbleBorder = fluentCardBorder()
+    val bubbleTopColor = if (isLight) Color.White else colorLerp(bubbleBaseColor, Color.White, 0.14f)
+    val bubbleBottomColor = if (isLight) Color(0xFFE6EDF7) else colorLerp(bubbleBaseColor, Color.Black, 0.18f)
+    val primaryPalette = vividPaletteFor(VividTone.PRIMARY)
     val crescentAccentColor = MaterialTheme.colorScheme.primary
 
     Box(
@@ -310,36 +323,47 @@ fun NotchedBottomNavBar(
                 cradleDepth = 28.dp,
             )
 
-            // 1. Floating notched dock surface (supports Light/Dark solid & Gradient/Image frosted glass)
+            // 1. Floating 3D notched dock surface (solid opaque with drop shadow & convex bevel)
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .height(barHeight)
-                    .glassBlur(
+                    .shadow(
+                        elevation = if (isLight) 12.dp else 16.dp,
                         shape = dockShape,
-                        blurRadius = 28.dp,
-                        tintColor = dockTintColor,
-                        border = barBorder,
-                    ),
+                        clip = false,
+                        ambientColor = if (isLight) Color(0xFF1E293B).copy(alpha = 0.30f) else Color.Black,
+                        spotColor = if (isLight) Color(0xFF0F172A).copy(alpha = 0.38f) else Color.Black,
+                    )
+                    .clip(dockShape)
+                    .background(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(dockTopColor, dockBaseColor, dockBottomColor),
+                        ),
+                        shape = dockShape,
+                    )
+                    .border(border = BorderStroke(1.1.dp, dockBorderBrush), shape = dockShape),
             )
 
-            // 2. Floating circular medallion & primary crescent arc inside the curved cradle
+            // 2. Floating 3D glossy circular medallion & primary crescent arc inside the curved cradle
             if (notchDepthFactor > 0.02f) {
                 val bubbleCenterX = centerXPx
                 val bubbleCenterY = with(density) { 24.dp.toPx() }
                 val bubbleRadiusPx = bubbleSizePx / 2f
                 val crescentCenterOffsetYPx = with(density) { 2.5.dp.toPx() }
-                val crescentRadiusPx = bubbleRadiusPx + with(density) { 1.5.dp.toPx() }
+                val crescentRadiusPx = bubbleRadiusPx + with(density) { 1.8.dp.toPx() }
 
                 Canvas(
                     modifier = Modifier
                         .fillMaxSize()
                         .alpha(notchDepthFactor),
                 ) {
-                    // Tapered primary crescent hugging the lower rim of the floating circle
+                    // Tapered primary 3D gradient crescent hugging the lower rim of the floating circle
                     drawCircle(
-                        color = crescentAccentColor,
+                        brush = Brush.verticalGradient(
+                            colors = listOf(primaryPalette.top, crescentAccentColor, primaryPalette.bottom),
+                        ),
                         radius = crescentRadiusPx * notchDepthFactor,
                         center = Offset(
                             x = bubbleCenterX,
@@ -358,11 +382,31 @@ fun NotchedBottomNavBar(
                         }
                         .size(bubbleDiameter)
                         .alpha(notchDepthFactor)
-                        .glassBlur(
+                        .shadow(
+                            elevation = 10.dp,
                             shape = CircleShape,
-                            blurRadius = 20.dp,
-                            tintColor = bubbleBgColor,
-                            border = bubbleBorder,
+                            clip = false,
+                            ambientColor = primaryPalette.glow.copy(alpha = 0.45f),
+                            spotColor = primaryPalette.glow.copy(alpha = 0.65f),
+                        )
+                        .clip(CircleShape)
+                        .background(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(bubbleTopColor, bubbleBaseColor, bubbleBottomColor),
+                            ),
+                            shape = CircleShape,
+                        )
+                        .border(
+                            border = BorderStroke(
+                                width = 1.2.dp,
+                                brush = Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color.White.copy(alpha = if (isLight) 0.95f else 0.36f),
+                                        crescentAccentColor.copy(alpha = 0.55f),
+                                    ),
+                                ),
+                            ),
+                            shape = CircleShape,
                         ),
                 )
             }

@@ -33,11 +33,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -54,14 +56,6 @@ import com.example.data.AppSettings
 import com.example.data.GradientPreset
 import com.example.data.ImageBackgroundPreset
 import com.example.data.ThemeMode
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazeSourceSelection
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.HazeColorEffect
-import dev.chrisbanes.haze.blur.hazeBlur
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
 import java.io.File
 
 private val DarkColorScheme = darkColorScheme(
@@ -130,7 +124,6 @@ val StokKuShapes = Shapes(
     large = RoundedCornerShape(24.dp),
 )
 
-val LocalHazeState = staticCompositionLocalOf<HazeState?> { null }
 val LocalInsideOverlayWindow = staticCompositionLocalOf { false }
 val LocalThemeMode = staticCompositionLocalOf { ThemeMode.DARK }
 val LocalGlassEnabled = staticCompositionLocalOf { false }
@@ -140,13 +133,10 @@ fun isDarkAppTheme(): Boolean = LocalThemeMode.current != ThemeMode.LIGHT
 
 @Composable
 fun glassBorder(selected: Boolean = false): BorderStroke {
-    val glassEnabled = LocalGlassEnabled.current
-    val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    val borderColor = when {
-        selected -> MaterialTheme.colorScheme.primary
-        !glassEnabled -> MaterialTheme.colorScheme.outlineVariant
-        isLight -> Color.White.copy(alpha = 0.80f)
-        else -> Color.White.copy(alpha = 0.28f)
+    val borderColor = if (selected) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.outlineVariant
     }
     return BorderStroke(width = if (selected) 1.5.dp else 1.dp, color = borderColor)
 }
@@ -155,26 +145,12 @@ fun glassBorder(selected: Boolean = false): BorderStroke {
 fun fluentCardBorder(selected: Boolean = false): BorderStroke = glassBorder(selected = selected)
 
 @Composable
-fun fluentDialogBorder(): BorderStroke {
-    val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    val borderColor = if (isLight) {
-        Color.Black.copy(alpha = 0.14f)
-    } else {
-        Color.White.copy(alpha = 0.24f)
-    }
-    return BorderStroke(width = 1.dp, color = borderColor)
-}
+fun fluentDialogBorder(): BorderStroke =
+    BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
 
 @Composable
-fun fluentSheetBorder(): BorderStroke {
-    val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    val borderColor = if (isLight) {
-        Color.Black.copy(alpha = 0.12f)
-    } else {
-        Color.White.copy(alpha = 0.22f)
-    }
-    return BorderStroke(width = 1.dp, color = borderColor)
-}
+fun fluentSheetBorder(): BorderStroke =
+    BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
 
 @Composable
 fun fluentCornerShape(
@@ -184,42 +160,36 @@ fun fluentCornerShape(
 
 @Composable
 fun fluentCardShape(
-    defaultRadius: Dp = 18.dp,
+    defaultRadius: Dp = 20.dp,
     fluentRadius: Dp = 8.dp,
 ): RoundedCornerShape = RoundedCornerShape(defaultRadius)
 
 @Composable
 fun fluentControlShape(
-    defaultRadius: Dp = 12.dp,
+    defaultRadius: Dp = 14.dp,
     fluentRadius: Dp = 6.dp,
 ): RoundedCornerShape = RoundedCornerShape(defaultRadius)
 
 @Composable
-fun fluentDialogShape(defaultRadius: Dp = 24.dp): Shape = RoundedCornerShape(defaultRadius)
+fun fluentDialogShape(defaultRadius: Dp = 26.dp): Shape = RoundedCornerShape(defaultRadius)
 
 @Composable
-fun fluentSheetShape(defaultTopRadius: Dp = 24.dp): Shape =
+fun fluentSheetShape(defaultTopRadius: Dp = 26.dp): Shape =
     RoundedCornerShape(topStart = defaultTopRadius, topEnd = defaultTopRadius)
 
 @Composable
-fun fluentCardContainerColor(baseColor: Color): Color {
-    if (!LocalGlassEnabled.current) {
-        return baseColor.copy(alpha = 1f)
-    }
-    return baseColor.copy(alpha = (baseColor.alpha * 0.74f).coerceIn(0.28f, 0.44f))
-}
+fun fluentCardContainerColor(baseColor: Color): Color = baseColor.copy(alpha = 1f)
 
 @Composable
 fun fluentDialogContainerColor(baseColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh): Color =
-    if (LocalGlassEnabled.current) baseColor.copy(alpha = 0.90f) else baseColor.copy(alpha = 1f)
+    baseColor.copy(alpha = 1f)
 
 @Composable
 fun fluentSheetContainerColor(baseColor: Color = MaterialTheme.colorScheme.surfaceContainerLow): Color =
-    if (LocalGlassEnabled.current) baseColor.copy(alpha = 0.90f) else baseColor.copy(alpha = 1f)
+    baseColor.copy(alpha = 1f)
 
 @Composable
-fun fluentGlassAlpha(baseColor: Color, glassAlpha: Float): Color =
-    if (LocalGlassEnabled.current) baseColor.copy(alpha = glassAlpha) else baseColor.copy(alpha = 1f)
+fun fluentGlassAlpha(baseColor: Color, glassAlpha: Float): Color = baseColor.copy(alpha = 1f)
 
 @Composable
 fun fluentCardElevation(defaultElevation: Dp = 0.dp): Dp = 0.dp
@@ -234,44 +204,38 @@ fun Modifier.glassBlur(
     tintColor: Color? = null,
     border: BorderStroke? = null,
 ): Modifier {
-    val glassEnabled = LocalGlassEnabled.current
-    val hazeState = if (!glassEnabled || LocalInsideOverlayWindow.current) null else LocalHazeState.current
-    val backdropBg = MaterialTheme.colorScheme.background
-    val isLight = backdropBg.luminance() > 0.5f
-    val resolvedTint = if (glassEnabled) tintColor else tintColor?.copy(alpha = 1f)
-    val fallbackTint = resolvedTint ?: MaterialTheme.colorScheme.surfaceContainerLow.copy(
-        alpha = if (!glassEnabled) 1f else if (isLight) 0.54f else 0.48f,
-    )
-    val clipped = this.clip(shape)
-    val blurred = if (hazeState != null) {
-        val style = remember(blurRadius, backdropBg, fallbackTint) {
-            HazeBlurStyle {
-                blurEnabled(true)
-                blurRadius(blurRadius)
-                noiseFactor(0.08f)
-                backgroundColor(backdropBg)
-                fallbackColorEffect(HazeColorEffect.tint(fallbackTint))
-            }
-        }
-        clipped.hazeBlur(
-            input = HazeInput.Sources(
-                state = hazeState,
-                selection = HazeSourceSelection.All,
-            ),
-            style = style,
+    val isDark = isDarkAppTheme()
+    val shadowAmbient = if (isDark) Color.Black else Color(0xFF1E293B).copy(alpha = 0.28f)
+    val shadowSpot = if (isDark) Color.Black else Color(0xFF0F172A).copy(alpha = 0.36f)
+    val elevated = this
+        .shadow(
+            elevation = if (isDark) 8.dp else 6.dp,
+            shape = shape,
+            clip = false,
+            ambientColor = shadowAmbient,
+            spotColor = shadowSpot,
+        )
+        .clip(shape)
+    val solidBg = if (tintColor != null) {
+        val opaque = tintColor.copy(alpha = 1f)
+        val topShade = if (isDark) lerp(opaque, Color.White, 0.05f) else lerp(opaque, Color.White, 0.42f)
+        val bottomShade = if (isDark) lerp(opaque, Color.Black, 0.14f) else lerp(opaque, Color(0xFFE2E8F0), 0.28f)
+        elevated.background(
+            brush = Brush.verticalGradient(listOf(topShade, opaque, bottomShade)),
+            shape = shape,
         )
     } else {
-        clipped
+        elevated
     }
-    val tinted = if (resolvedTint != null) {
-        blurred.background(color = resolvedTint, shape = shape)
-    } else {
-        blurred
-    }
+    val topRim = if (isDark) Color.White.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.90f)
+    val bottomBevel = if (isDark) Color.Black.copy(alpha = 0.60f) else Color(0xFF94A3B8).copy(alpha = 0.45f)
     return if (border != null) {
-        tinted.border(border = border, shape = shape)
+        solidBg.border(border = border, shape = shape)
     } else {
-        tinted
+        solidBg.border(
+            border = BorderStroke(1.dp, Brush.verticalGradient(listOf(topRim, bottomBevel))),
+            shape = shape,
+        )
     }
 }
 
@@ -281,41 +245,23 @@ fun Modifier.glassBox(
     tintColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     border: BorderStroke? = glassBorder(),
     blurRadius: Dp = 22.dp,
-): Modifier = this.glassBlur(
+): Modifier = this.tactile3dSurface(
     shape = shape,
-    blurRadius = blurRadius,
-    tintColor = tintColor,
-    border = border,
+    baseColor = tintColor.copy(alpha = 1f),
+    elevation = 5.dp,
+    selected = border != null && border.width >= 1.5.dp,
 )
 
 @Composable
 fun glassTextFieldColors(
     containerAlpha: Float = 0.34f,
 ): TextFieldColors {
-    val glassEnabled = LocalGlassEnabled.current
-    val focusedContainer = if (glassEnabled) {
-        MaterialTheme.colorScheme.surfaceContainer.copy(alpha = (containerAlpha + 0.12f).coerceAtMost(0.64f))
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
-    }
-    val unfocusedContainer = if (glassEnabled) {
-        MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = containerAlpha)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
-    }
+    val solidContainer = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 1f)
     return OutlinedTextFieldDefaults.colors(
-        focusedContainerColor = focusedContainer,
-        unfocusedContainerColor = unfocusedContainer,
-        disabledContainerColor = if (glassEnabled) {
-            unfocusedContainer.copy(alpha = containerAlpha * 0.7f)
-        } else {
-            unfocusedContainer.copy(alpha = 0.85f)
-        },
-        errorContainerColor = if (glassEnabled) {
-            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.42f)
-        } else {
-            MaterialTheme.colorScheme.errorContainer
-        },
+        focusedContainerColor = solidContainer,
+        unfocusedContainerColor = solidContainer,
+        disabledContainerColor = solidContainer,
+        errorContainerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 1f),
         focusedTextColor = MaterialTheme.colorScheme.onSurface,
         unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
         focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -373,7 +319,7 @@ fun Modifier.fluentSurfaceBorder(
 ): Modifier {
     val border = fluentCardBorder(selected = selected)
     return this
-        .glassBlur(shape = shape, blurRadius = 22.dp)
+        .clip(shape)
         .border(border = border, shape = shape)
 }
 
@@ -394,10 +340,7 @@ fun Modifier.fluentSheetBorderModifier(
 }
 
 @Composable
-fun fluentHairlineDividerColor(): Color {
-    val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    return if (isLight) Color.Black.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.18f)
-}
+fun fluentHairlineDividerColor(): Color = MaterialTheme.colorScheme.outlineVariant
 
 @Composable
 fun StokKuTheme(
@@ -466,12 +409,12 @@ fun StokKuTheme(
                 surface = DarkSurface,
                 onSurface = Color(0xFFFFFFFF),
                 onSurfaceVariant = DarkOnSurfaceVariant,
-                surfaceContainerLow = DarkSurfaceContainerLow.copy(alpha = 0.42f),
-                surfaceContainer = DarkSurfaceContainer.copy(alpha = 0.50f),
-                surfaceContainerHigh = DarkSurfaceContainerHigh.copy(alpha = 0.60f),
-                surfaceVariant = DarkSurfaceContainer.copy(alpha = 0.48f),
+                surfaceContainerLow = DarkSurfaceContainerLow,
+                surfaceContainer = DarkSurfaceContainer,
+                surfaceContainerHigh = DarkSurfaceContainerHigh,
+                surfaceVariant = DarkSurfaceContainer,
                 outline = DarkOutline,
-                outlineVariant = Color.White.copy(alpha = 0.20f),
+                outlineVariant = DarkOutlineVariant,
             )
 
             GradientPreset.OCEAN_INDIGO -> DarkColorScheme.copy(
@@ -492,12 +435,12 @@ fun StokKuTheme(
                 surface = DarkSurface,
                 onSurface = Color(0xFFFFFFFF),
                 onSurfaceVariant = DarkOnSurfaceVariant,
-                surfaceContainerLow = DarkSurfaceContainerLow.copy(alpha = 0.42f),
-                surfaceContainer = DarkSurfaceContainer.copy(alpha = 0.50f),
-                surfaceContainerHigh = DarkSurfaceContainerHigh.copy(alpha = 0.60f),
-                surfaceVariant = DarkSurfaceContainer.copy(alpha = 0.48f),
+                surfaceContainerLow = DarkSurfaceContainerLow,
+                surfaceContainer = DarkSurfaceContainer,
+                surfaceContainerHigh = DarkSurfaceContainerHigh,
+                surfaceVariant = DarkSurfaceContainer,
                 outline = DarkOutline,
-                outlineVariant = Color.White.copy(alpha = 0.20f),
+                outlineVariant = DarkOutlineVariant,
             )
 
             GradientPreset.WARM_SUNSET -> DarkColorScheme.copy(
@@ -518,12 +461,12 @@ fun StokKuTheme(
                 surface = DarkSurface,
                 onSurface = Color(0xFFFFFFFF),
                 onSurfaceVariant = DarkOnSurfaceVariant,
-                surfaceContainerLow = DarkSurfaceContainerLow.copy(alpha = 0.42f),
-                surfaceContainer = DarkSurfaceContainer.copy(alpha = 0.50f),
-                surfaceContainerHigh = DarkSurfaceContainerHigh.copy(alpha = 0.60f),
-                surfaceVariant = DarkSurfaceContainer.copy(alpha = 0.48f),
+                surfaceContainerLow = DarkSurfaceContainerLow,
+                surfaceContainer = DarkSurfaceContainer,
+                surfaceContainerHigh = DarkSurfaceContainerHigh,
+                surfaceVariant = DarkSurfaceContainer,
                 outline = DarkOutline,
-                outlineVariant = Color.White.copy(alpha = 0.20f),
+                outlineVariant = DarkOutlineVariant,
             )
         }
 
@@ -549,12 +492,12 @@ fun StokKuTheme(
                     surface = DarkSurface,
                     onSurface = Color(0xFFFFFFFF),
                     onSurfaceVariant = DarkOnSurfaceVariant,
-                    surfaceContainerLow = DarkSurfaceContainerLow.copy(alpha = 0.38f),
-                    surfaceContainer = DarkSurfaceContainer.copy(alpha = 0.46f),
-                    surfaceContainerHigh = DarkSurfaceContainerHigh.copy(alpha = 0.56f),
-                    surfaceVariant = DarkSurfaceContainer.copy(alpha = 0.46f),
+                    surfaceContainerLow = DarkSurfaceContainerLow,
+                    surfaceContainer = DarkSurfaceContainer,
+                    surfaceContainerHigh = DarkSurfaceContainerHigh,
+                    surfaceVariant = DarkSurfaceContainer,
                     outline = DarkOutline,
-                    outlineVariant = Color.White.copy(alpha = 0.22f),
+                    outlineVariant = DarkOutlineVariant,
                 )
 
                 ImageBackgroundPreset.DEEP_OCEAN -> DarkColorScheme.copy(
@@ -575,12 +518,12 @@ fun StokKuTheme(
                     surface = DarkSurface,
                     onSurface = Color(0xFFFFFFFF),
                     onSurfaceVariant = DarkOnSurfaceVariant,
-                    surfaceContainerLow = DarkSurfaceContainerLow.copy(alpha = 0.38f),
-                    surfaceContainer = DarkSurfaceContainer.copy(alpha = 0.46f),
-                    surfaceContainerHigh = DarkSurfaceContainerHigh.copy(alpha = 0.56f),
-                    surfaceVariant = DarkSurfaceContainer.copy(alpha = 0.46f),
+                    surfaceContainerLow = DarkSurfaceContainerLow,
+                    surfaceContainer = DarkSurfaceContainer,
+                    surfaceContainerHigh = DarkSurfaceContainerHigh,
+                    surfaceVariant = DarkSurfaceContainer,
                     outline = DarkOutline,
-                    outlineVariant = Color.White.copy(alpha = 0.22f),
+                    outlineVariant = DarkOutlineVariant,
                 )
 
                 ImageBackgroundPreset.SILK_BLOOM -> DarkColorScheme.copy(
@@ -601,12 +544,12 @@ fun StokKuTheme(
                     surface = DarkSurface,
                     onSurface = Color(0xFFFFFFFF),
                     onSurfaceVariant = DarkOnSurfaceVariant,
-                    surfaceContainerLow = DarkSurfaceContainerLow.copy(alpha = 0.38f),
-                    surfaceContainer = DarkSurfaceContainer.copy(alpha = 0.46f),
-                    surfaceContainerHigh = DarkSurfaceContainerHigh.copy(alpha = 0.56f),
-                    surfaceVariant = DarkSurfaceContainer.copy(alpha = 0.46f),
+                    surfaceContainerLow = DarkSurfaceContainerLow,
+                    surfaceContainer = DarkSurfaceContainer,
+                    surfaceContainerHigh = DarkSurfaceContainerHigh,
+                    surfaceVariant = DarkSurfaceContainer,
                     outline = DarkOutline,
-                    outlineVariant = Color.White.copy(alpha = 0.22f),
+                    outlineVariant = DarkOutlineVariant,
                 )
 
                 ImageBackgroundPreset.PRISM_WAVE -> DarkColorScheme.copy(
@@ -627,12 +570,12 @@ fun StokKuTheme(
                     surface = DarkSurface,
                     onSurface = Color(0xFFFFFFFF),
                     onSurfaceVariant = DarkOnSurfaceVariant,
-                    surfaceContainerLow = DarkSurfaceContainerLow.copy(alpha = 0.38f),
-                    surfaceContainer = DarkSurfaceContainer.copy(alpha = 0.46f),
-                    surfaceContainerHigh = DarkSurfaceContainerHigh.copy(alpha = 0.56f),
-                    surfaceVariant = DarkSurfaceContainer.copy(alpha = 0.46f),
+                    surfaceContainerLow = DarkSurfaceContainerLow,
+                    surfaceContainer = DarkSurfaceContainer,
+                    surfaceContainerHigh = DarkSurfaceContainerHigh,
+                    surfaceVariant = DarkSurfaceContainer,
                     outline = DarkOutline,
-                    outlineVariant = Color.White.copy(alpha = 0.22f),
+                    outlineVariant = DarkOutlineVariant,
                 )
 
                 ImageBackgroundPreset.GLASS_BLOCKS -> DarkColorScheme.copy(
@@ -653,12 +596,12 @@ fun StokKuTheme(
                     surface = DarkSurface,
                     onSurface = Color(0xFFFFFFFF),
                     onSurfaceVariant = DarkOnSurfaceVariant,
-                    surfaceContainerLow = DarkSurfaceContainerLow.copy(alpha = 0.38f),
-                    surfaceContainer = DarkSurfaceContainer.copy(alpha = 0.46f),
-                    surfaceContainerHigh = DarkSurfaceContainerHigh.copy(alpha = 0.56f),
-                    surfaceVariant = DarkSurfaceContainer.copy(alpha = 0.46f),
+                    surfaceContainerLow = DarkSurfaceContainerLow,
+                    surfaceContainer = DarkSurfaceContainer,
+                    surfaceContainerHigh = DarkSurfaceContainerHigh,
+                    surfaceVariant = DarkSurfaceContainer,
                     outline = DarkOutline,
-                    outlineVariant = Color.White.copy(alpha = 0.22f),
+                    outlineVariant = DarkOutlineVariant,
                 )
             }
         }
@@ -674,11 +617,9 @@ fun StokKuTheme(
         baseColorScheme
     }
 
-    val glassEnabled = themeMode == ThemeMode.GRADIENT || themeMode == ThemeMode.IMAGE
-
     CompositionLocalProvider(
         LocalThemeMode provides themeMode,
-        LocalGlassEnabled provides glassEnabled,
+        LocalGlassEnabled provides false,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
@@ -835,12 +776,12 @@ private fun customImageColorScheme(
             surface = Color(0xFF171A1D),
             onSurface = Color(0xFFFFFFFF),
             onSurfaceVariant = Color(0xFFE4E6E8),
-            surfaceContainerLow = Color(0xFF16191C).copy(alpha = 0.38f),
-            surfaceContainer = Color(0xFF1E2226).copy(alpha = 0.46f),
-            surfaceContainerHigh = Color(0xFF282D32).copy(alpha = 0.56f),
-            surfaceVariant = Color(0xFF1E2226).copy(alpha = 0.46f),
+            surfaceContainerLow = Color(0xFF16191C),
+            surfaceContainer = Color(0xFF1E2226),
+            surfaceContainerHigh = Color(0xFF282D32),
+            surfaceVariant = Color(0xFF1E2226),
             outline = Color(0xFFA0A5AC),
-            outlineVariant = Color.White.copy(alpha = 0.22f),
+            outlineVariant = DarkOutlineVariant,
         )
     }
 
@@ -890,12 +831,12 @@ private fun customImageColorScheme(
         surface = DarkSurface,
         onSurface = Color(0xFFFFFFFF),
         onSurfaceVariant = DarkOnSurfaceVariant,
-        surfaceContainerLow = DarkSurfaceContainerLow.copy(alpha = 0.38f),
-        surfaceContainer = DarkSurfaceContainer.copy(alpha = 0.46f),
-        surfaceContainerHigh = DarkSurfaceContainerHigh.copy(alpha = 0.56f),
-        surfaceVariant = DarkSurfaceContainer.copy(alpha = 0.46f),
+        surfaceContainerLow = DarkSurfaceContainerLow,
+        surfaceContainer = DarkSurfaceContainer,
+        surfaceContainerHigh = DarkSurfaceContainerHigh,
+        surfaceVariant = DarkSurfaceContainer,
         outline = DarkOutline,
-        outlineVariant = Color.White.copy(alpha = 0.22f),
+        outlineVariant = DarkOutlineVariant,
     )
 }
 
@@ -907,31 +848,79 @@ fun ThemeBackdropBox(
 ) {
     val context = LocalContext.current
     val isInspection = LocalInspectionMode.current
-    val hazeState = rememberHazeState()
-
-    val glassEnabled = settings.themeMode == ThemeMode.GRADIENT || settings.themeMode == ThemeMode.IMAGE
 
     Box(modifier = modifier.fillMaxSize()) {
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .then(if (glassEnabled) Modifier.hazeSource(state = hazeState) else Modifier),
+            modifier = Modifier.fillMaxSize(),
         ) {
             when (settings.themeMode) {
                 ThemeMode.LIGHT -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.background),
-                    )
+                    val primaryGlow = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
+                    val secondaryGlow = VividOceanMid.copy(alpha = 0.07f)
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        drawRect(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(
+                                    Color(0xFFF7F9FC),
+                                    Color(0xFFF2F5FA),
+                                    Color(0xFFECEFF6),
+                                ),
+                            ),
+                        )
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(primaryGlow, Color.Transparent),
+                                center = Offset(size.width * 0.85f, size.height * 0.12f),
+                                radius = size.minDimension * 0.60f,
+                            ),
+                            radius = size.minDimension * 0.60f,
+                            center = Offset(size.width * 0.85f, size.height * 0.12f),
+                        )
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(secondaryGlow, Color.Transparent),
+                                center = Offset(size.width * 0.15f, size.height * 0.78f),
+                                radius = size.minDimension * 0.55f,
+                            ),
+                            radius = size.minDimension * 0.55f,
+                            center = Offset(size.width * 0.15f, size.height * 0.78f),
+                        )
+                    }
                 }
 
                 ThemeMode.DARK -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.background),
-                    )
+                    val bgBase = MaterialTheme.colorScheme.background
+                    val primaryGlow = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                    val oceanGlow = VividOceanMid.copy(alpha = 0.09f)
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        drawRect(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(
+                                    bgBase,
+                                    Color(0xFF0E1218),
+                                    bgBase,
+                                ),
+                            ),
+                        )
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(primaryGlow, Color.Transparent),
+                                center = Offset(size.width * 0.84f, size.height * 0.14f),
+                                radius = size.minDimension * 0.55f,
+                            ),
+                            radius = size.minDimension * 0.55f,
+                            center = Offset(size.width * 0.84f, size.height * 0.14f),
+                        )
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(oceanGlow, Color.Transparent),
+                                center = Offset(size.width * 0.16f, size.height * 0.80f),
+                                radius = size.minDimension * 0.50f,
+                            ),
+                            radius = size.minDimension * 0.50f,
+                            center = Offset(size.width * 0.16f, size.height * 0.80f),
+                        )
+                    }
                 }
 
                 ThemeMode.GRADIENT -> {
@@ -1026,7 +1015,6 @@ fun ThemeBackdropBox(
         }
 
         CompositionLocalProvider(
-            LocalHazeState provides if (glassEnabled) hazeState else null,
             LocalContentColor provides MaterialTheme.colorScheme.onBackground,
         ) {
             content()

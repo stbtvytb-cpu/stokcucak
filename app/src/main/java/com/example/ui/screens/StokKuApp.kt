@@ -101,7 +101,9 @@ import com.example.ui.components.NotchedBottomNavBar
 import com.example.ui.components.StockAdjustDialog
 import androidx.compose.material3.HorizontalDivider
 import com.example.ui.theme.LocalInsideOverlayWindow
+import com.example.ui.theme.Tactile3dPillBadge
 import com.example.ui.theme.ThemeBackdropBox
+import com.example.ui.theme.VividTone
 import com.example.ui.theme.fluentCardShape
 import com.example.ui.theme.fluentControlShape
 import com.example.ui.theme.fluentDialogBorderModifier
@@ -113,6 +115,8 @@ import com.example.ui.theme.fluentSurfaceBorder
 import com.example.ui.theme.fluentCardContainerColor
 import com.example.ui.theme.glassBlur
 import com.example.ui.theme.isDarkAppTheme
+import com.example.ui.theme.tactile3dSurface
+import com.example.ui.theme.vividPaletteFor
 import androidx.compose.material3.VerticalDivider
 import com.google.firebase.auth.FirebaseUser
 
@@ -337,28 +341,32 @@ fun StokKuApp(
                     if (!isFullCalendarOpen) {
                         TopAppBar(
                             colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = Color.Transparent,
-                                scrolledContainerColor = Color.Transparent,
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                                 titleContentColor = MaterialTheme.colorScheme.onBackground,
                                 actionIconContentColor = MaterialTheme.colorScheme.onBackground,
-                            ),
-                            modifier = Modifier.glassBlur(
-                                shape = RoundedCornerShape(0.dp),
-                                blurRadius = 26.dp,
-                                tintColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(
-                                    alpha = 0.36f
-                                ),
                             ),
                         title = {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.ic_flat_brand_box),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(32.dp),
-                                )
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .tactile3dSurface(
+                                            shape = RoundedCornerShape(10.dp),
+                                            baseColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            elevation = 5.dp,
+                                        ),
+                                ) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.ic_flat_brand_box),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(26.dp),
+                                    )
+                                }
                                 Text(
                                     text = stringResource(R.string.app_name),
                                     style = MaterialTheme.typography.titleLarge,
@@ -450,10 +458,16 @@ fun StokKuApp(
                                     border = if (showProfile) {
                                         BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
                                     } else {
-                                        null
+                                        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                                     },
                                     modifier = Modifier
                                         .size(profileBadgeSize)
+                                        .tactile3dSurface(
+                                            shape = CircleShape,
+                                            baseColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            elevation = 4.dp,
+                                            selected = showProfile,
+                                        )
                                         .testTag("tab_profile_icon"),
                                 ) {
                                     AsyncImage(
@@ -466,15 +480,20 @@ fun StokKuApp(
                                     )
                                 }
                             } else {
+                                val badgeTone = if (showProfile) VividTone.PRIMARY else VividTone.EMERALD
+                                val palette = vividPaletteFor(badgeTone)
                                 Surface(
                                     shape = CircleShape,
-                                    color = if (showProfile) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.primaryContainer
-                                    },
+                                    color = palette.mid,
                                     modifier = Modifier
                                         .size(profileBadgeSize)
+                                        .tactile3dSurface(
+                                            shape = CircleShape,
+                                            baseColor = palette.mid,
+                                            elevation = 5.dp,
+                                            accentGlow = palette.glow,
+                                            selected = showProfile,
+                                        )
                                         .testTag("tab_profile_icon"),
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
@@ -483,21 +502,13 @@ fun StokKuApp(
                                                 text = initials,
                                                 style = MaterialTheme.typography.labelLarge,
                                                 fontWeight = FontWeight.Bold,
-                                                color = if (showProfile) {
-                                                    MaterialTheme.colorScheme.onPrimary
-                                                } else {
-                                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                                },
+                                                color = palette.onAccent,
                                             )
                                         } else {
                                             Icon(
                                                 imageVector = Icons.Filled.Person,
                                                 contentDescription = stringResource(R.string.nav_profile),
-                                                tint = if (showProfile) {
-                                                    MaterialTheme.colorScheme.onPrimary
-                                                } else {
-                                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                                },
+                                                tint = palette.onAccent,
                                                 modifier = Modifier.size(if (showProfile) 20.dp else 17.dp),
                                             )
                                         }
@@ -556,16 +567,8 @@ fun StokKuApp(
             ) {
                 if (useRail && !isFullCalendarOpen) {
                     NavigationRail(
-                        containerColor = Color.Transparent,
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .glassBlur(
-                                shape = RoundedCornerShape(0.dp),
-                                blurRadius = 28.dp,
-                                tintColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(
-                                    alpha = 0.38f
-                                ),
-                            ),
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier.fillMaxHeight(),
                     ) {
                         val isDarkRail = isDarkAppTheme()
                         val navRailColors = NavigationRailItemDefaults.colors(
@@ -1166,55 +1169,65 @@ private fun ConnectionPill(
     isOnline: Boolean,
     pendingWrites: Int,
 ) {
-    val (label, iconRes, container, content) = when {
-        isLocalOfflineMode -> Quad(
-            "Lokal",
-            R.drawable.ic_flat_cloud_off,
-            MaterialTheme.colorScheme.surfaceContainerHigh,
-            MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        !isOnline -> Quad(
-            "Offline",
-            R.drawable.ic_flat_cloud_off,
-            MaterialTheme.colorScheme.secondaryContainer,
-            MaterialTheme.colorScheme.onSecondaryContainer,
-        )
-        pendingWrites > 0 -> Quad(
-            "Sinkron",
-            R.drawable.ic_flat_cloud_sync,
-            MaterialTheme.colorScheme.primaryContainer,
-            MaterialTheme.colorScheme.onPrimaryContainer,
-        )
-        else -> Quad(
-            "Online",
-            R.drawable.ic_flat_cloud_sync,
-            MaterialTheme.colorScheme.tertiaryContainer,
-            MaterialTheme.colorScheme.onTertiaryContainer,
-        )
-    }
-
     val pillShape = fluentControlShape(defaultRadius = 10.dp, fluentRadius = 4.dp)
-    Surface(
-        shape = pillShape,
-        color = container.copy(alpha = 0.74f),
-        modifier = Modifier.fluentSurfaceBorder(pillShape),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
+    if (isLocalOfflineMode) {
+        Surface(
+            shape = pillShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier = Modifier.tactile3dSurface(
+                shape = pillShape,
+                baseColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                elevation = 3.dp,
+            ),
         ) {
-            Icon(
-                painter = painterResource(id = iconRes),
-                contentDescription = label,
-                tint = Color.Unspecified,
-                modifier = Modifier.size(14.dp),
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = content,
-            )
+            Row(
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_flat_cloud_off),
+                    contentDescription = "Lokal",
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(14.dp),
+                )
+                Text(
+                    text = "Lokal",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    } else {
+        val (label, iconRes, tone) = when {
+            !isOnline -> Triple("Offline", R.drawable.ic_flat_cloud_off, VividTone.AMBER)
+            pendingWrites > 0 -> Triple("Sinkron", R.drawable.ic_flat_cloud_sync, VividTone.OCEAN)
+            else -> Triple("Online", R.drawable.ic_flat_cloud_sync, VividTone.EMERALD)
+        }
+        val palette = vividPaletteFor(tone)
+        Tactile3dPillBadge(
+            tone = tone,
+            shape = pillShape,
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Icon(
+                    painter = painterResource(id = iconRes),
+                    contentDescription = label,
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(14.dp),
+                )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = palette.onAccent,
+                )
+            }
         }
     }
 }
@@ -1237,17 +1250,18 @@ private fun OfflineAndSyncBanner(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (!isOnline) {
-                val bannerShape = fluentCardShape(defaultRadius = 14.dp, fluentRadius = 8.dp)
+                val bannerShape = fluentCardShape(defaultRadius = 16.dp, fluentRadius = 8.dp)
+                val bg = if (isDark) {
+                    fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh)
+                } else {
+                    MaterialTheme.colorScheme.secondaryContainer
+                }
                 Surface(
                     shape = bannerShape,
-                    color = if (isDark) {
-                        fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    } else {
-                        MaterialTheme.colorScheme.secondaryContainer
-                    },
+                    color = bg,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .fluentSurfaceBorder(bannerShape),
+                        .tactile3dSurface(shape = bannerShape, baseColor = bg, elevation = 5.dp),
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
@@ -1277,17 +1291,18 @@ private fun OfflineAndSyncBanner(
                     }
                 }
             } else if (pendingWritesCount > 0) {
-                val bannerShape = fluentCardShape(defaultRadius = 14.dp, fluentRadius = 8.dp)
+                val bannerShape = fluentCardShape(defaultRadius = 16.dp, fluentRadius = 8.dp)
+                val bg = if (isDark) {
+                    fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh)
+                } else {
+                    MaterialTheme.colorScheme.primaryContainer
+                }
                 Surface(
                     shape = bannerShape,
-                    color = if (isDark) {
-                        fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    } else {
-                        MaterialTheme.colorScheme.primaryContainer
-                    },
+                    color = bg,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .fluentSurfaceBorder(bannerShape),
+                        .tactile3dSurface(shape = bannerShape, baseColor = bg, elevation = 5.dp),
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
@@ -1314,17 +1329,18 @@ private fun OfflineAndSyncBanner(
             }
 
             if (!isLocalOfflineMode && localPendingSyncCount > 0) {
-                val bannerShape = fluentCardShape(defaultRadius = 14.dp, fluentRadius = 8.dp)
+                val bannerShape = fluentCardShape(defaultRadius = 16.dp, fluentRadius = 8.dp)
+                val bg = if (isDark) {
+                    fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh)
+                } else {
+                    MaterialTheme.colorScheme.tertiaryContainer
+                }
                 Surface(
                     shape = bannerShape,
-                    color = if (isDark) {
-                        fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    } else {
-                        MaterialTheme.colorScheme.tertiaryContainer
-                    },
+                    color = bg,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .fluentSurfaceBorder(bannerShape),
+                        .tactile3dSurface(shape = bannerShape, baseColor = bg, elevation = 5.dp),
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),

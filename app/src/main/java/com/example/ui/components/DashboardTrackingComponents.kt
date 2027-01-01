@@ -15,13 +15,20 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.PointOfSale
+import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -63,6 +70,11 @@ import com.example.ui.screens.formatMonthShortLabel
 import com.example.ui.screens.formatRelativeDayLabel
 import com.example.ui.screens.formatTodayShortDate
 import com.example.ui.screens.shiftCalendarDay
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.example.ui.theme.Tactile3dIconTile
+import com.example.ui.theme.Tactile3dPillBadge
+import com.example.ui.theme.VividTone
 import com.example.ui.theme.fluentCardBorder
 import com.example.ui.theme.fluentCardContainerColor
 import com.example.ui.theme.fluentCardShape
@@ -72,6 +84,9 @@ import com.example.ui.theme.fluentHairlineDividerColor
 import com.example.ui.theme.fluentSurfaceBorder
 import com.example.ui.theme.glassBlur
 import com.example.ui.theme.isDarkAppTheme
+import com.example.ui.theme.tactile3dHeroSurface
+import com.example.ui.theme.tactile3dSurface
+import com.example.ui.theme.vividPaletteFor
 import kotlin.math.abs
 
 @Composable
@@ -138,24 +153,14 @@ fun DashboardDaySummaryCard(
                     )
                 }
                 Spacer(Modifier.width(8.dp))
-                Surface(
+                Tactile3dPillBadge(
+                    tone = if (isSurplus) VividTone.EMERALD else VividTone.CORAL,
                     shape = fluentControlShape(defaultRadius = 10.dp, fluentRadius = 6.dp),
-                    color = when {
-                        isDark -> fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.72f)
-                        isSurplus -> MaterialTheme.colorScheme.tertiaryContainer
-                        else -> MaterialTheme.colorScheme.errorContainer
-                    },
                 ) {
                     Text(
                         text = if (isSurplus) "Surplus" else "Defisit",
                         style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = when {
-                            isDark && isSurplus -> MaterialTheme.colorScheme.tertiary
-                            isDark -> MaterialTheme.colorScheme.error
-                            isSurplus -> MaterialTheme.colorScheme.onTertiaryContainer
-                            else -> MaterialTheme.colorScheme.onErrorContainer
-                        },
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                     )
                 }
@@ -165,8 +170,10 @@ fun DashboardDaySummaryCard(
                 label = "Penjualan",
                 value = formatRupiah(daySummary.totalRevenue),
                 subtitle = "$salesCount transaksi • ${formatKgDecimal(daySummary.totalSoldKg)}",
-                valueColor = MaterialTheme.colorScheme.primary,
+                valueColor = if (isDark) vividPaletteFor(VividTone.OCEAN).top else vividPaletteFor(VividTone.ROYAL_BLUE).mid,
                 valueStyle = MaterialTheme.typography.headlineSmall,
+                tone = VividTone.ROYAL_BLUE,
+                icon = Icons.Filled.PointOfSale,
             )
 
             if (daySummary.rawMaterialUsages.isEmpty()) {
@@ -174,8 +181,10 @@ fun DashboardDaySummaryCard(
                     label = "Modal Bahan Baku",
                     value = formatRupiah(0L),
                     subtitle = "Belum ada bahan baku terpakai",
-                    valueColor = MaterialTheme.colorScheme.error,
+                    valueColor = if (isDark) vividPaletteFor(VividTone.AMBER).top else vividPaletteFor(VividTone.AMBER).bottom,
                     valueStyle = MaterialTheme.typography.headlineSmall,
+                    tone = VividTone.AMBER,
+                    icon = Icons.Filled.ShoppingBag,
                 )
             } else {
                 daySummary.rawMaterialUsages.forEach { usage ->
@@ -191,8 +200,10 @@ fun DashboardDaySummaryCard(
                         label = "Modal ${usage.itemName}",
                         value = formatRupiah(usage.estimatedCostRupiah),
                         subtitle = usageSubtitle,
-                        valueColor = MaterialTheme.colorScheme.error,
+                        valueColor = if (isDark) vividPaletteFor(VividTone.AMBER).top else vividPaletteFor(VividTone.AMBER).bottom,
                         valueStyle = MaterialTheme.typography.headlineSmall,
+                        tone = VividTone.AMBER,
+                        icon = Icons.Filled.ShoppingBag,
                     )
                 }
             }
@@ -211,8 +222,10 @@ fun DashboardDaySummaryCard(
                 label = "Total Pengeluaran",
                 value = formatRupiah(daySummary.totalExpenses),
                 subtitle = totalExpenseSubtitle,
-                valueColor = MaterialTheme.colorScheme.error,
+                valueColor = if (isDark) vividPaletteFor(VividTone.CORAL).top else vividPaletteFor(VividTone.CORAL).mid,
                 valueStyle = MaterialTheme.typography.headlineSmall,
+                tone = VividTone.CORAL,
+                icon = Icons.Filled.AccountBalanceWallet,
                 modifier = Modifier.testTag("dashboard_summary_total_expenses_tile"),
             )
 
@@ -230,11 +243,13 @@ fun DashboardDaySummaryCard(
                 value = formatRupiah(daySummary.profit),
                 subtitle = profitSubtitle,
                 valueColor = if (isSurplus) {
-                    MaterialTheme.colorScheme.tertiary
+                    if (isDark) vividPaletteFor(VividTone.EMERALD).top else vividPaletteFor(VividTone.EMERALD).bottom
                 } else {
-                    MaterialTheme.colorScheme.error
+                    if (isDark) vividPaletteFor(VividTone.CORAL).top else vividPaletteFor(VividTone.CORAL).mid
                 },
                 valueStyle = MaterialTheme.typography.headlineMedium,
+                tone = if (isSurplus) VividTone.EMERALD else VividTone.CORAL,
+                icon = Icons.AutoMirrored.Filled.TrendingUp,
                 containerColor = when {
                     isDark -> fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.62f)
                     isSurplus -> fluentGlassAlpha(MaterialTheme.colorScheme.tertiaryContainer, 0.40f)
@@ -406,27 +421,43 @@ fun DashboardDateTrackerCard(
                         isCurrentToday -> fluentGlassAlpha(MaterialTheme.colorScheme.primaryContainer, 0.58f)
                         else -> fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainer, 0.52f)
                     }
+                    val dayPillShape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp)
+                    val selectedPalette = vividPaletteFor(VividTone.PRIMARY)
                     val contentColor = when {
-                        isSelected && isDark -> MaterialTheme.colorScheme.primary
-                        isSelected -> MaterialTheme.colorScheme.onPrimary
+                        isSelected -> selectedPalette.onAccent
                         isCurrentToday && isDark -> MaterialTheme.colorScheme.primary
                         isCurrentToday -> MaterialTheme.colorScheme.onPrimaryContainer
                         else -> MaterialTheme.colorScheme.onSurface
                     }
 
-                    val dayPillShape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp)
                     Surface(
                         shape = dayPillShape,
-                        color = containerColor,
-                        border = if (isCurrentToday && !isSelected) {
+                        color = if (isSelected) Color.Transparent else containerColor,
+                        border = if (isSelected) {
+                            null
+                        } else if (isCurrentToday) {
                             BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary)
                         } else {
-                            fluentCardBorder(selected = isSelected)
+                            fluentCardBorder(selected = false)
                         },
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
-                            .glassBlur(shape = dayPillShape)
+                            .then(
+                                if (isSelected) {
+                                    Modifier.tactile3dHeroSurface(
+                                        tone = VividTone.PRIMARY,
+                                        shape = dayPillShape,
+                                        elevation = 6.dp,
+                                    )
+                                } else {
+                                    Modifier.tactile3dSurface(
+                                        shape = dayPillShape,
+                                        baseColor = containerColor,
+                                        elevation = 3.dp,
+                                    )
+                                }
+                            )
                             .clickable { onSelectDayKey(dayKey) }
                             .testTag("dashboard_strip_day_${dayKey.year}_${dayKey.month0 + 1}_${dayKey.day}"),
                     ) {
@@ -440,7 +471,7 @@ fun DashboardDateTrackerCard(
                             Text(
                                 text = formatDayShortName(dayKey),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = contentColor.copy(alpha = if (isSelected) 0.9f else 0.75f),
+                                color = contentColor.copy(alpha = if (isSelected) 0.92f else 0.78f),
                                 maxLines = 1,
                             )
                             Text(
@@ -461,8 +492,8 @@ fun DashboardDateTrackerCard(
                                             .size(5.dp)
                                             .clip(CircleShape)
                                             .background(
-                                                if (isSelected && !isDark) MaterialTheme.colorScheme.onPrimary
-                                                else MaterialTheme.colorScheme.primary
+                                                if (isSelected) selectedPalette.onAccent
+                                                else vividPaletteFor(VividTone.ROYAL_BLUE).mid
                                             ),
                                     )
                                 }
@@ -472,8 +503,8 @@ fun DashboardDateTrackerCard(
                                             .size(5.dp)
                                             .clip(CircleShape)
                                             .background(
-                                                if (isSelected && !isDark) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
-                                                else MaterialTheme.colorScheme.tertiary
+                                                if (isSelected) selectedPalette.onAccent.copy(alpha = 0.85f)
+                                                else vividPaletteFor(VividTone.EMERALD).mid
                                             ),
                                     )
                                 }
@@ -483,8 +514,8 @@ fun DashboardDateTrackerCard(
                                             .size(5.dp)
                                             .clip(CircleShape)
                                             .background(
-                                                if (isSelected && !isDark) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f)
-                                                else MaterialTheme.colorScheme.error
+                                                if (isSelected) selectedPalette.onAccent.copy(alpha = 0.75f)
+                                                else vividPaletteFor(VividTone.CORAL).mid
                                             ),
                                     )
                                 }
@@ -517,45 +548,76 @@ private fun SummaryMetricTile(
     valueColor: Color,
     valueStyle: TextStyle,
     modifier: Modifier = Modifier,
+    tone: VividTone = VividTone.PRIMARY,
+    icon: ImageVector? = null,
     containerColor: Color = fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainer, 0.56f),
 ) {
     val cellShape = fluentCardShape(defaultRadius = 16.dp, fluentRadius = 6.dp)
+    val palette = vividPaletteFor(tone)
     Surface(
         shape = cellShape,
         color = containerColor,
         modifier = modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) {}
-            .fluentSurfaceBorder(cellShape),
+            .tactile3dSurface(
+                shape = cellShape,
+                baseColor = containerColor,
+                elevation = 4.dp,
+                accentGlow = palette.glow.copy(alpha = 0.25f),
+            ),
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            Box(
+                modifier = Modifier
+                    .width(4.dp)
+                    .height(42.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(Brush.verticalGradient(listOf(palette.top, palette.mid, palette.bottom))),
             )
-            Text(
-                text = value,
-                style = valueStyle,
-                fontWeight = FontWeight.Bold,
-                color = valueColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = value,
+                    style = valueStyle,
+                    fontWeight = FontWeight.Bold,
+                    color = valueColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (icon != null) {
+                Tactile3dIconTile(
+                    tone = tone,
+                    size = 34.dp,
+                    shape = RoundedCornerShape(10.dp),
+                    elevation = 4.dp,
+                    icon = icon,
+                    iconSize = 18.dp,
+                )
+            }
         }
     }
 }
@@ -642,28 +704,19 @@ fun DayStockBreakdownCard(
                     )
                 }
                 Spacer(Modifier.width(8.dp))
-                Surface(
+                val badgeText = if (hasRawItems) {
+                    "${formatCompactNumber(daySummary.rawTotalSacks)} sak • ${formatKgDecimal(daySummary.rawTotalKg)}"
+                } else {
+                    "${sortedItems.size} barang"
+                }
+                Tactile3dPillBadge(
+                    tone = if (isPast) VividTone.AMBER else VividTone.OCEAN,
                     shape = fluentControlShape(defaultRadius = 10.dp, fluentRadius = 6.dp),
-                    color = when {
-                        isDark -> fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.72f)
-                        isPast -> MaterialTheme.colorScheme.secondaryContainer
-                        else -> MaterialTheme.colorScheme.primaryContainer
-                    },
                 ) {
-                    val badgeText = if (hasRawItems) {
-                        "${formatCompactNumber(daySummary.rawTotalSacks)} sak • ${formatKgDecimal(daySummary.rawTotalKg)}"
-                    } else {
-                        "${sortedItems.size} barang"
-                    }
                     Text(
                         text = badgeText,
                         style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = when {
-                            isDark -> MaterialTheme.colorScheme.onSurface
-                            isPast -> MaterialTheme.colorScheme.onSecondaryContainer
-                            else -> MaterialTheme.colorScheme.onPrimaryContainer
-                        },
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                     )
                 }
@@ -713,12 +766,13 @@ fun DayStockBreakdownCard(
                             formatTotalWeightKg(item.quantity, sackWeightKg, item.extraKg)
                         }
 
+                        val rowBg = fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainer, 0.56f)
                         Surface(
                             shape = rowShape,
-                            color = fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainer, 0.56f),
+                            color = rowBg,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .fluentSurfaceBorder(rowShape)
+                                .tactile3dSurface(shape = rowShape, baseColor = rowBg, elevation = 3.dp)
                                 .then(
                                     if (onItemClick != null) {
                                         Modifier
@@ -736,12 +790,20 @@ fun DayStockBreakdownCard(
                                     .heightIn(min = 52.dp)
                                     .padding(horizontal = 12.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
+                                Tactile3dIconTile(
+                                    tone = if (item.isFinishedGood) VividTone.EMERALD else VividTone.INDIGO,
+                                    size = 34.dp,
+                                    shape = RoundedCornerShape(10.dp),
+                                    elevation = 4.dp,
+                                    icon = Icons.Filled.Inventory2,
+                                    iconSize = 18.dp,
+                                )
                                 Column(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .padding(end = 10.dp),
+                                        .padding(end = 6.dp),
                                     verticalArrangement = Arrangement.spacedBy(2.dp),
                                 ) {
                                     Text(

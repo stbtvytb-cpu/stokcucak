@@ -83,3 +83,43 @@ val AuthOnDeepBluePrimary = Color(0xFFF8FAFC)
 val AuthOnDeepBlueSecondary = Color(0xFFCBD5E1)
 val AuthOnDeepBlueBrand = Color(0xFF7DD3FC)
 
+// 3D Full-Color Modern Palette Tokens
+val VividEmeraldTop = Color(0xFF34D399)
+val VividEmeraldMid = Color(0xFF10B981)
+val VividEmeraldBottom = Color(0xFF047857)
+val VividEmeraldGlow = Color(0xFF059669)
+
+val VividOceanTop = Color(0xFF38BDF8)
+val VividOceanMid = Color(0xFF0EA5E9)
+val VividOceanBottom = Color(0xFF0369A1)
+val VividOceanGlow = Color(0xFF0284C7)
+
+val VividIndigoTop = Color(0xFF818CF8)
+val VividIndigoMid = Color(0xFF4F46E5)
+val VividIndigoBottom = Color(0xFF312E81)
+val VividIndigoGlow = Color(0xFF4338CA)
+
+val VividAmberTop = Color(0xFFFBBF24)
+val VividAmberMid = Color(0xFFF59E0B)
+val VividAmberBottom = Color(0xFFB45309)
+val VividAmberGlow = Color(0xFFD97706)
+
+val VividCoralTop = Color(0xFFFB7185)
+val VividCoralMid = Color(0xFFE11D48)
+val VividCoralBottom = Color(0xFF9F1239)
+val VividCoralGlow = Color(0xFFBE123C)
+
+val VividTealTop = Color(0xFF2DD4BF)
+val VividTealMid = Color(0xFF0D9488)
+val VividTealBottom = Color(0xFF115E59)
+val VividTealGlow = Color(0xFF0F766E)
+
+val VividVioletTop = Color(0xFFC084FC)
+val VividVioletMid = Color(0xFF9333EA)
+val VividVioletBottom = Color(0xFF6B21A8)
+val VividVioletGlow = Color(0xFF7E22CE)
+
+val VividRoyalBlueTop = Color(0xFF60A5FA)
+val VividRoyalBlueMid = Color(0xFF2563EB)
+val VividRoyalBlueBottom = Color(0xFF1E3A8A)
+val VividRoyalBlueGlow = Color(0xFF1D4ED8)

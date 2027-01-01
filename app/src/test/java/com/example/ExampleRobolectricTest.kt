@@ -58,7 +58,6 @@ import com.example.ui.theme.DarkForestPrimary
 import com.example.ui.theme.DarkOnForestPrimary
 import com.example.ui.theme.ForestPrimary
 import com.example.ui.theme.LocalGlassEnabled
-import com.example.ui.theme.LocalHazeState
 import com.example.ui.theme.OnForestPrimary
 import com.example.ui.theme.StokKuTheme
 import com.example.ui.theme.ThemeBackdropBox
@@ -797,7 +796,6 @@ class ExampleRobolectricTest {
   @Test
   fun `Light and Dark modes disable glass blur and transparency while Dark keeps neutral charcoal boxes`() {
     var darkGlassEnabled: Boolean? = null
-    var darkHazeNull = false
     var darkCardColor = Color.Transparent
     var darkLow = Color.Transparent
     var darkContainer = Color.Transparent
@@ -805,7 +803,6 @@ class ExampleRobolectricTest {
     var darkSubSurface = Color.Transparent
 
     var lightGlassEnabled: Boolean? = null
-    var lightHazeNull = false
     var lightCardColor = Color.Transparent
     var lightSubSurface = Color.Transparent
 
@@ -813,7 +810,6 @@ class ExampleRobolectricTest {
       StokKuTheme(themeMode = ThemeMode.DARK, dynamicColor = true) {
         ThemeBackdropBox(settings = AppSettings(themeMode = ThemeMode.DARK, dynamicColor = true)) {
           darkGlassEnabled = LocalGlassEnabled.current
-          darkHazeNull = LocalHazeState.current == null
           darkLow = MaterialTheme.colorScheme.surfaceContainerLow
           darkContainer = MaterialTheme.colorScheme.surfaceContainer
           darkHigh = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -824,7 +820,6 @@ class ExampleRobolectricTest {
       StokKuTheme(themeMode = ThemeMode.LIGHT, dynamicColor = false) {
         ThemeBackdropBox(settings = AppSettings(themeMode = ThemeMode.LIGHT, dynamicColor = false)) {
           lightGlassEnabled = LocalGlassEnabled.current
-          lightHazeNull = LocalHazeState.current == null
           lightCardColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow)
           lightSubSurface = fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainer, 0.56f)
         }
@@ -833,7 +828,6 @@ class ExampleRobolectricTest {
 
     composeTestRule.runOnIdle {
       assertEquals(false, darkGlassEnabled)
-      assertTrue("Expected null HazeState in DARK mode", darkHazeNull)
       assertNeutralDarkBoxColor(darkLow, expectedOpaque = true)
       assertNeutralDarkBoxColor(darkContainer, expectedOpaque = true)
       assertNeutralDarkBoxColor(darkHigh, expectedOpaque = true)
@@ -841,21 +835,18 @@ class ExampleRobolectricTest {
       assertNeutralDarkBoxColor(darkSubSurface, expectedOpaque = true)
 
       assertEquals(false, lightGlassEnabled)
-      assertTrue("Expected null HazeState in LIGHT mode", lightHazeNull)
       assertEquals(1f, lightCardColor.alpha, 0.001f)
       assertEquals(1f, lightSubSurface.alpha, 0.001f)
     }
   }
 
   @Test
-  fun `Gradient and Image modes keep glass blur active with neutral dark glass boxes`() {
+  fun `Gradient and Image modes keep opaque solid cards without glass blur`() {
     var gradGlassEnabled: Boolean? = null
-    var gradHasHaze = false
     var gradCardColor = Color.Transparent
     var gradLow = Color.Transparent
 
     var imgGlassEnabled: Boolean? = null
-    var imgHasHaze = false
     var imgCardColor = Color.Transparent
     var imgLow = Color.Transparent
 
@@ -863,7 +854,6 @@ class ExampleRobolectricTest {
       StokKuTheme(themeMode = ThemeMode.GRADIENT, gradientPreset = GradientPreset.EMERALD_PINE) {
         ThemeBackdropBox(settings = AppSettings(themeMode = ThemeMode.GRADIENT, gradientPreset = GradientPreset.EMERALD_PINE)) {
           gradGlassEnabled = LocalGlassEnabled.current
-          gradHasHaze = LocalHazeState.current != null
           gradLow = MaterialTheme.colorScheme.surfaceContainerLow
           gradCardColor = fluentCardContainerColor(gradLow)
         }
@@ -871,7 +861,6 @@ class ExampleRobolectricTest {
       StokKuTheme(themeMode = ThemeMode.IMAGE, imagePreset = ImageBackgroundPreset.OCEAN_AMBER) {
         ThemeBackdropBox(settings = AppSettings(themeMode = ThemeMode.IMAGE, imagePreset = ImageBackgroundPreset.OCEAN_AMBER)) {
           imgGlassEnabled = LocalGlassEnabled.current
-          imgHasHaze = LocalHazeState.current != null
           imgLow = MaterialTheme.colorScheme.surfaceContainerLow
           imgCardColor = fluentCardContainerColor(imgLow)
         }
@@ -879,15 +868,13 @@ class ExampleRobolectricTest {
     }
 
     composeTestRule.runOnIdle {
-      assertEquals(true, gradGlassEnabled)
-      assertTrue("Expected active HazeState in GRADIENT mode", gradHasHaze)
-      assertNeutralDarkBoxColor(gradLow, expectedOpaque = false)
-      assertTrue("Expected translucent glass card alpha in GRADIENT mode", gradCardColor.alpha in 0.28f..0.44f)
+      assertEquals(false, gradGlassEnabled)
+      assertNeutralDarkBoxColor(gradLow, expectedOpaque = true)
+      assertEquals(1f, gradCardColor.alpha, 0.001f)
 
-      assertEquals(true, imgGlassEnabled)
-      assertTrue("Expected active HazeState in IMAGE mode", imgHasHaze)
-      assertNeutralDarkBoxColor(imgLow, expectedOpaque = false)
-      assertTrue("Expected translucent glass card alpha in IMAGE mode", imgCardColor.alpha in 0.28f..0.44f)
+      assertEquals(false, imgGlassEnabled)
+      assertNeutralDarkBoxColor(imgLow, expectedOpaque = true)
+      assertEquals(1f, imgCardColor.alpha, 0.001f)
     }
   }
 

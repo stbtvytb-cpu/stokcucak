@@ -3,6 +3,10 @@ package com.example.ui.screens
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import com.example.ui.theme.LocalInsideOverlayWindow
+import com.example.ui.theme.Tactile3dButton
+import com.example.ui.theme.Tactile3dIconTile
+import com.example.ui.theme.Tactile3dPillBadge
+import com.example.ui.theme.VividTone
 import com.example.ui.theme.fluentCardBorder
 import com.example.ui.theme.fluentCardContainerColor
 import com.example.ui.theme.fluentCardShape
@@ -14,6 +18,8 @@ import com.example.ui.theme.fluentDialogShape
 import com.example.ui.theme.fluentGlassAlpha
 import com.example.ui.theme.glassBlur
 import com.example.ui.theme.isDarkAppTheme
+import com.example.ui.theme.tactile3dSurface
+import com.example.ui.theme.vividPaletteFor
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -149,25 +155,14 @@ fun HistoryScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         val isDarkChips = isDarkAppTheme()
+        val primaryPalette = vividPaletteFor(VividTone.PRIMARY)
         val chipColors = FilterChipDefaults.filterChipColors(
-            containerColor = fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerLow, 0.56f),
+            containerColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
             labelColor = MaterialTheme.colorScheme.onSurface,
             iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            selectedContainerColor = if (isDarkChips) {
-                fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.78f)
-            } else {
-                fluentGlassAlpha(MaterialTheme.colorScheme.primaryContainer, 0.82f)
-            },
-            selectedLabelColor = if (isDarkChips) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onPrimaryContainer
-            },
-            selectedLeadingIconColor = if (isDarkChips) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onPrimaryContainer
-            },
+            selectedContainerColor = primaryPalette.mid,
+            selectedLabelColor = primaryPalette.onAccent,
+            selectedLeadingIconColor = primaryPalette.onAccent,
         )
         Row(
             modifier = Modifier
@@ -316,14 +311,26 @@ fun HistoryScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.img_empty_stock),
-                                contentDescription = "Riwayat mutasi kosong",
-                                contentScale = ContentScale.Crop,
+                            val emptyImgShape = fluentCardShape(defaultRadius = 22.dp, fluentRadius = 10.dp)
+                            Box(
                                 modifier = Modifier
-                                    .size(140.dp)
-                                    .clip(fluentCardShape(defaultRadius = 20.dp, fluentRadius = 8.dp)),
-                            )
+                                    .size(144.dp)
+                                    .tactile3dSurface(
+                                        shape = emptyImgShape,
+                                        baseColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+                                        elevation = 10.dp,
+                                    ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.img_empty_stock),
+                                    contentDescription = "Riwayat mutasi kosong",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clip(emptyImgShape),
+                                )
+                            }
                             Text(
                                 text = stringResource(R.string.empty_history_title),
                                 style = MaterialTheme.typography.titleMedium,
@@ -341,10 +348,11 @@ fun HistoryScreen(
                                 textAlign = TextAlign.Center,
                             )
                             if (selectableItems.isNotEmpty()) {
-                                FilledTonalButton(
+                                Tactile3dButton(
                                     onClick = openCreateMovementFlow,
                                     enabled = !isPastDateLocked,
-                                    shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
+                                    tone = VividTone.EMERALD,
+                                    shape = fluentControlShape(defaultRadius = 16.dp, fluentRadius = 8.dp),
                                     modifier = Modifier
                                         .heightIn(min = 48.dp)
                                         .testTag("history_empty_add_movement_button"),
@@ -355,7 +363,7 @@ fun HistoryScreen(
                                         modifier = Modifier.size(18.dp),
                                     )
                                     Spacer(Modifier.width(6.dp))
-                                    Text("Tambah Mutasi")
+                                    Text("Tambah Mutasi", fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }
@@ -494,15 +502,19 @@ private fun HistoryMovementItemPickerDialog(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items.forEach { item ->
-                        val rowShape = fluentControlShape(defaultRadius = 12.dp, fluentRadius = 6.dp)
+                        val rowShape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 8.dp)
+                        val rowTone = if (item.isFinishedGood) VividTone.TEAL else VividTone.ROYAL_BLUE
                         Surface(
                             shape = rowShape,
                             color = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
-                            border = fluentCardBorder(),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
-                                .clip(rowShape)
+                                .tactile3dSurface(
+                                    shape = rowShape,
+                                    baseColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+                                    elevation = 4.dp,
+                                )
                                 .clickable { onSelectItem(item) }
                                 .testTag("history_pick_item_${item.id}"),
                         ) {
@@ -510,9 +522,17 @@ private fun HistoryMovementItemPickerDialog(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 12.dp, vertical = 10.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
+                                Tactile3dIconTile(
+                                    tone = rowTone,
+                                    size = 36.dp,
+                                    shape = RoundedCornerShape(10.dp),
+                                    elevation = 4.dp,
+                                    iconRes = if (item.isFinishedGood) R.drawable.ic_flat_production else R.drawable.ic_flat_catalog,
+                                    iconSize = 20.dp,
+                                )
                                 Column(
                                     modifier = Modifier.weight(1f),
                                     verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -529,13 +549,17 @@ private fun HistoryMovementItemPickerDialog(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
-                                Spacer(Modifier.width(8.dp))
-                                Text(
-                                    text = formatStockDisplay(item.quantity, item.extraKg, useSackUnit),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
+                                Tactile3dPillBadge(
+                                    tone = rowTone,
+                                    shape = RoundedCornerShape(10.dp),
+                                ) {
+                                    Text(
+                                        text = formatStockDisplay(item.quantity, item.extraKg, useSackUnit),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    )
+                                }
                             }
                         }
                     }
@@ -562,19 +586,15 @@ private fun HistoryMovementCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val (iconRes, bgColor) = when (movement.typeEnum) {
-        MovementType.IN -> Pair(
-            R.drawable.ic_flat_stock_in,
-            MaterialTheme.colorScheme.surfaceContainerHigh,
-        )
-        MovementType.OUT -> Pair(
-            R.drawable.ic_flat_stock_out,
-            MaterialTheme.colorScheme.surfaceContainerHigh,
-        )
-        MovementType.ADJUST -> Pair(
-            R.drawable.ic_flat_stock_adjust,
-            MaterialTheme.colorScheme.surfaceContainerHigh,
-        )
+    val (iconRes, iconTone) = when (movement.typeEnum) {
+        MovementType.IN -> Pair(R.drawable.ic_flat_stock_in, VividTone.EMERALD)
+        MovementType.OUT -> Pair(R.drawable.ic_flat_stock_out, VividTone.CORAL)
+        MovementType.ADJUST -> Pair(R.drawable.ic_flat_stock_adjust, VividTone.INDIGO)
+    }
+    val deltaTone = when {
+        movement.delta > 0L -> VividTone.EMERALD
+        movement.delta < 0L -> VividTone.CORAL
+        else -> VividTone.INDIGO
     }
     val usedKgFromNote = extractMovementUsedKg(movement)
     val deltaText = if (movement.delta > 0) "+${movement.delta}" else "${movement.delta}"
@@ -584,7 +604,7 @@ private fun HistoryMovementCard(
         else -> deltaText
     }
 
-    val movementCardShape = fluentCardShape(defaultRadius = 18.dp, fluentRadius = 8.dp)
+    val movementCardShape = fluentCardShape(defaultRadius = 20.dp, fluentRadius = 10.dp)
     Card(
         shape = movementCardShape,
         colors = CardDefaults.cardColors(
@@ -601,26 +621,17 @@ private fun HistoryMovementCard(
                 .fillMaxWidth()
                 .padding(start = 14.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Surface(
-                shape = CircleShape,
-                color = if (isDarkAppTheme()) {
-                    fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.72f)
-                } else {
-                    fluentGlassAlpha(bgColor, 0.62f)
-                },
-                modifier = Modifier.size(42.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        painter = painterResource(id = iconRes),
-                        contentDescription = movement.typeEnum.label,
-                        tint = Color.Unspecified,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-            }
+            Tactile3dIconTile(
+                tone = iconTone,
+                size = 44.dp,
+                shape = RoundedCornerShape(14.dp),
+                elevation = 6.dp,
+                iconRes = iconRes,
+                iconSize = 24.dp,
+                contentDescription = movement.typeEnum.label,
+            )
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(3.dp),
@@ -628,6 +639,7 @@ private fun HistoryMovementCard(
                 Text(
                     text = movement.itemName,
                     style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -644,17 +656,21 @@ private fun HistoryMovementCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = deltaDisplay,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (movement.delta > 0) {
-                        MaterialTheme.colorScheme.tertiary
-                    } else {
-                        MaterialTheme.colorScheme.secondary
-                    },
-                )
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Tactile3dPillBadge(
+                    tone = deltaTone,
+                    shape = RoundedCornerShape(10.dp),
+                ) {
+                    Text(
+                        text = deltaDisplay,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
+                    )
+                }
                 Text(
                     text = "${movement.previousQty} → ${movement.newQty}",
                     style = MaterialTheme.typography.labelSmall,

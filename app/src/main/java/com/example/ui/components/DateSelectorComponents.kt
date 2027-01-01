@@ -57,6 +57,9 @@ import com.example.ui.screens.formatTodayShortDate
 import com.example.ui.screens.shiftCalendarDay
 import com.example.ui.screens.utcDatePickerMillisToDayKey
 import com.example.ui.theme.LocalInsideOverlayWindow
+import com.example.ui.theme.Tactile3dIconTile
+import com.example.ui.theme.Tactile3dPillBadge
+import com.example.ui.theme.VividTone
 import com.example.ui.theme.fluentCardBorder
 import com.example.ui.theme.fluentCardContainerColor
 import com.example.ui.theme.fluentCardShape
@@ -68,6 +71,7 @@ import com.example.ui.theme.fluentDialogContainerColor
 import com.example.ui.theme.fluentDialogElevation
 import com.example.ui.theme.fluentDialogShape
 import com.example.ui.theme.glassBlur
+import com.example.ui.theme.tactile3dSurface
 import androidx.compose.material3.DatePickerDefaults
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -229,24 +233,14 @@ fun TransactionDateField(
                         )
                     }
                 }
-                Surface(
+                Tactile3dPillBadge(
+                    tone = if (!isToday) VividTone.AMBER else VividTone.OCEAN,
                     shape = fluentControlShape(defaultRadius = 8.dp, fluentRadius = 4.dp),
-                    color = when {
-                        isDark -> fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.72f)
-                        !isToday -> MaterialTheme.colorScheme.secondary
-                        else -> MaterialTheme.colorScheme.primaryContainer
-                    },
                 ) {
                     Text(
                         text = dayBadge,
                         style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = when {
-                            isDark && !isToday -> MaterialTheme.colorScheme.secondary
-                            isDark -> MaterialTheme.colorScheme.primary
-                            !isToday -> MaterialTheme.colorScheme.onSecondary
-                            else -> MaterialTheme.colorScheme.onPrimaryContainer
-                        },
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
@@ -393,17 +387,16 @@ fun WorkingDateSelectorCard(
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.CalendarMonth,
+                        Tactile3dIconTile(
+                            tone = if (isPast) VividTone.AMBER else VividTone.OCEAN,
+                            size = 28.dp,
+                            shape = RoundedCornerShape(8.dp),
+                            elevation = 3.dp,
+                            icon = Icons.Filled.CalendarMonth,
+                            iconSize = 16.dp,
                             contentDescription = "Pilih tanggal",
-                            tint = if (isPast) {
-                                MaterialTheme.colorScheme.secondary
-                            } else {
-                                MaterialTheme.colorScheme.primary
-                            },
-                            modifier = Modifier.size(18.dp),
                         )
                         Text(
                             text = formatFullIndonesianDate(selectedDayKey),
@@ -551,15 +544,17 @@ fun PastDateLockBanner(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                .padding(start = 12.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Icon(
-                imageVector = Icons.Filled.Lock,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(18.dp),
+            Tactile3dIconTile(
+                tone = VividTone.AMBER,
+                size = 32.dp,
+                shape = RoundedCornerShape(10.dp),
+                elevation = 4.dp,
+                icon = Icons.Filled.Lock,
+                iconSize = 16.dp,
             )
             Text(
                 text = "Transaksi tanggal lalu dikunci. Beralih ke Hari Ini untuk mencatat atau mengubah data.",

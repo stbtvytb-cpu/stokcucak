@@ -1,6 +1,10 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import com.example.ui.theme.Tactile3dButton
+import com.example.ui.theme.Tactile3dIconTile
+import com.example.ui.theme.Tactile3dPillBadge
+import com.example.ui.theme.VividTone
 import com.example.ui.theme.fluentCardBorder
 import com.example.ui.theme.fluentCardContainerColor
 import com.example.ui.theme.fluentCardShape
@@ -8,7 +12,10 @@ import com.example.ui.theme.fluentControlShape
 import com.example.ui.theme.fluentGlassAlpha
 import com.example.ui.theme.glassBlur
 import com.example.ui.theme.isDarkAppTheme
+import com.example.ui.theme.tactile3dSurface
+import com.example.ui.theme.vividPaletteFor
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -230,31 +237,21 @@ fun SalesScreen(
                             color = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.testTag("sales_header"),
                         )
-                        val badgeShape = fluentControlShape(defaultRadius = 10.dp, fluentRadius = 6.dp)
-                        val isDark = isDarkAppTheme()
-                        Surface(
+                        val badgeShape = fluentControlShape(defaultRadius = 12.dp, fluentRadius = 8.dp)
+                        val badgeLabel = if (sales.isNotEmpty()) {
+                            "${formatTodayShortDate(activeDayKey)} • ${sales.size} transaksi"
+                        } else {
+                            formatTodayShortDate(activeDayKey)
+                        }
+                        Tactile3dPillBadge(
+                            tone = if (activeDayKey < todayKey) VividTone.AMBER else VividTone.ROYAL_BLUE,
                             shape = badgeShape,
-                            color = when {
-                                isDark -> fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.72f)
-                                activeDayKey < todayKey -> fluentGlassAlpha(MaterialTheme.colorScheme.secondaryContainer, 0.78f)
-                                else -> fluentGlassAlpha(MaterialTheme.colorScheme.primaryContainer, 0.78f)
-                            },
-                            modifier = Modifier.glassBlur(shape = badgeShape),
                         ) {
-                            val badgeLabel = if (sales.isNotEmpty()) {
-                                "${formatTodayShortDate(activeDayKey)} • ${sales.size} transaksi"
-                            } else {
-                                formatTodayShortDate(activeDayKey)
-                            }
                             Text(
                                 text = badgeLabel,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = when {
-                                    isDark -> MaterialTheme.colorScheme.onSurface
-                                    activeDayKey < todayKey -> MaterialTheme.colorScheme.onSecondaryContainer
-                                    else -> MaterialTheme.colorScheme.onPrimaryContainer
-                                },
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                             )
                         }
                     }
@@ -297,31 +294,34 @@ fun SalesScreen(
                                 verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 finishedItems.forEach { item ->
-                                    Button(
+                                    Tactile3dButton(
                                         onClick = { selectedQuickSaleItemId = item.id },
                                         enabled = !isPastDateLocked,
-                                        shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
+                                        tone = VividTone.EMERALD,
+                                        shape = fluentControlShape(defaultRadius = 16.dp, fluentRadius = 8.dp),
+                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                                         modifier = Modifier
                                             .heightIn(min = 48.dp)
                                             .testTag("finished_good_sale_button_${item.id}"),
                                     ) {
                                         Surface(
                                             shape = CircleShape,
-                                            color = Color.White.copy(alpha = 0.92f),
-                                            modifier = Modifier.size(24.dp),
+                                            color = Color.White,
+                                            modifier = Modifier.size(26.dp),
                                         ) {
                                             Box(contentAlignment = Alignment.Center) {
                                                 Icon(
                                                     painter = painterResource(id = R.drawable.ic_flat_sales),
                                                     contentDescription = null,
                                                     tint = Color.Unspecified,
-                                                    modifier = Modifier.size(16.dp),
+                                                    modifier = Modifier.size(17.dp),
                                                 )
                                             }
                                         }
                                         Spacer(Modifier.width(8.dp))
                                         Text(
                                             text = item.name,
+                                            fontWeight = FontWeight.SemiBold,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                         )
@@ -353,20 +353,14 @@ fun SalesScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
-                                Surface(
+                                Tactile3dIconTile(
+                                    tone = VividTone.EMERALD,
+                                    size = 64.dp,
                                     shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.56f),
-                                    modifier = Modifier.size(58.dp),
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            painter = painterResource(id = R.drawable.ic_flat_sales),
-                                            contentDescription = null,
-                                            tint = Color.Unspecified,
-                                            modifier = Modifier.size(34.dp),
-                                        )
-                                    }
-                                }
+                                    elevation = 10.dp,
+                                    iconRes = R.drawable.ic_flat_sales,
+                                    iconSize = 34.dp,
+                                )
                                 Text(
                                     text = stringResource(R.string.empty_sales_title),
                                     style = MaterialTheme.typography.titleMedium,
@@ -384,17 +378,18 @@ fun SalesScreen(
                                     textAlign = TextAlign.Center,
                                 )
                                 if (finishedItems.isEmpty()) {
-                                    Button(
+                                    Tactile3dButton(
                                         onClick = onGoToProduction,
-                                        shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
+                                        tone = VividTone.EMERALD,
+                                        shape = fluentControlShape(defaultRadius = 16.dp, fluentRadius = 8.dp),
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .height(48.dp)
+                                            .heightIn(min = 48.dp)
                                             .testTag("sale_go_to_production_button"),
                                     ) {
                                         Surface(
                                             shape = CircleShape,
-                                            color = Color.White.copy(alpha = 0.92f),
+                                            color = Color.White,
                                             modifier = Modifier.size(24.dp),
                                         ) {
                                             Box(contentAlignment = Alignment.Center) {
@@ -407,19 +402,20 @@ fun SalesScreen(
                                             }
                                         }
                                         Spacer(Modifier.width(8.dp))
-                                        Text("Buka Menu Bahan Jadi")
+                                        Text("Buka Menu Bahan Jadi", fontWeight = FontWeight.SemiBold)
                                     }
                                 } else {
-                                    OutlinedButton(
+                                    Tactile3dButton(
                                         onClick = {
                                             editingExpenseId = null
                                             showExpenseDialog = true
                                         },
                                         enabled = !isPastDateLocked,
-                                        shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
+                                        tone = VividTone.CORAL,
+                                        shape = fluentControlShape(defaultRadius = 16.dp, fluentRadius = 8.dp),
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .height(48.dp)
+                                            .heightIn(min = 48.dp)
                                             .testTag("add_expense_button"),
                                     ) {
                                         Icon(
@@ -428,7 +424,7 @@ fun SalesScreen(
                                             modifier = Modifier.size(18.dp),
                                         )
                                         Spacer(Modifier.width(6.dp))
-                                        Text("Catat Pengeluaran")
+                                        Text("Catat Pengeluaran", fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                             }
@@ -437,17 +433,18 @@ fun SalesScreen(
                 } else {
                     if (finishedItems.isEmpty()) {
                         item {
-                            Button(
+                            Tactile3dButton(
                                 onClick = onGoToProduction,
-                                shape = fluentControlShape(defaultRadius = 14.dp, fluentRadius = 6.dp),
+                                tone = VividTone.EMERALD,
+                                shape = fluentControlShape(defaultRadius = 16.dp, fluentRadius = 8.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(48.dp)
+                                    .heightIn(min = 48.dp)
                                     .testTag("sale_go_to_production_button"),
                             ) {
                                 Surface(
                                     shape = CircleShape,
-                                    color = Color.White.copy(alpha = 0.92f),
+                                    color = Color.White,
                                     modifier = Modifier.size(24.dp),
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
@@ -460,7 +457,7 @@ fun SalesScreen(
                                     }
                                 }
                                 Spacer(Modifier.width(8.dp))
-                                Text("Tambah Bahan Jadi")
+                                Text("Tambah Bahan Jadi", fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -835,27 +832,30 @@ private fun SalesTableCard(
     val minTableWidth = nameMinWidth + priceMinWidth + qtyMinWidth + totalMinWidth + noteMinWidth + actionWidth + rowChromeWidth
 
     val isDark = isDarkAppTheme()
-    val profitColor = when {
-        isDark && financialSummary.profit >= 0L -> MaterialTheme.colorScheme.tertiary
-        isDark -> MaterialTheme.colorScheme.error
-        financialSummary.profit >= 0L -> MaterialTheme.colorScheme.onTertiaryContainer
-        else -> MaterialTheme.colorScheme.onErrorContainer
+    val profitPalette = vividPaletteFor(if (financialSummary.profit >= 0L) VividTone.EMERALD else VividTone.CORAL)
+    val profitColor = if (isDark) profitPalette.top else profitPalette.bottom
+    val profitContainerColor = if (isDark) {
+        fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.85f)
+    } else {
+        if (financialSummary.profit >= 0L) {
+            Color(0xFFD8F7E5)
+        } else {
+            Color(0xFFFFE1DF)
+        }
     }
-    val profitContainerColor = when {
-        isDark -> fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.72f)
-        financialSummary.profit >= 0L -> fluentGlassAlpha(MaterialTheme.colorScheme.tertiaryContainer, 0.78f)
-        else -> fluentGlassAlpha(MaterialTheme.colorScheme.errorContainer, 0.78f)
-    }
-
-    val tableShape = fluentCardShape(defaultRadius = 18.dp)
+    val headerPalette = vividPaletteFor(VividTone.ROYAL_BLUE)
+    val tableShape = fluentCardShape(defaultRadius = 20.dp)
     Surface(
         shape = tableShape,
         color = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
         contentColor = MaterialTheme.colorScheme.onSurface,
-        border = fluentCardBorder(),
         modifier = Modifier
             .fillMaxWidth()
-            .glassBlur(shape = tableShape)
+            .tactile3dSurface(
+                shape = tableShape,
+                baseColor = fluentCardContainerColor(MaterialTheme.colorScheme.surfaceContainerLow),
+                elevation = 8.dp,
+            )
             .testTag("sales_table_card"),
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -867,56 +867,56 @@ private fun SalesTableCard(
             val totalWidth = totalMinWidth + (extraWidth * 0.18f)
             val noteWidth = noteMinWidth + (extraWidth * 0.28f)
             val cellDividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+            val headerDividerColor = Color.White.copy(alpha = 0.26f)
 
             Column(
                 modifier = Modifier
                     .horizontalScroll(horizontalScrollState)
                     .width(tableWidth),
             ) {
-                val headerBgColor = if (isDark) {
-                    fluentGlassAlpha(MaterialTheme.colorScheme.surfaceContainerHigh, 0.68f)
-                } else {
-                    fluentGlassAlpha(MaterialTheme.colorScheme.primaryContainer, 0.72f)
-                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(IntrinsicSize.Min)
-                        .background(headerBgColor)
+                        .background(
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(headerPalette.mid, headerPalette.bottom),
+                            ),
+                        )
                         .padding(start = 12.dp, end = 4.dp)
                         .testTag("sales_table_header"),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     TableHeaderCell(
                         text = "Nama",
-                        modifier = Modifier.width(nameWidth).padding(end = 8.dp, top = 10.dp, bottom = 10.dp),
+                        modifier = Modifier.width(nameWidth).padding(end = 8.dp, top = 12.dp, bottom = 12.dp),
                         textAlign = TextAlign.Start,
                     )
-                    VerticalDivider(color = cellDividerColor, modifier = Modifier.fillMaxHeight())
+                    VerticalDivider(color = headerDividerColor, modifier = Modifier.fillMaxHeight())
                     TableHeaderCell(
                         text = "Harga",
-                        modifier = Modifier.width(priceWidth).padding(horizontal = 8.dp, vertical = 10.dp),
+                        modifier = Modifier.width(priceWidth).padding(horizontal = 8.dp, vertical = 12.dp),
                         textAlign = TextAlign.End,
                     )
-                    VerticalDivider(color = cellDividerColor, modifier = Modifier.fillMaxHeight())
+                    VerticalDivider(color = headerDividerColor, modifier = Modifier.fillMaxHeight())
                     TableHeaderCell(
                         text = "Jumlah",
-                        modifier = Modifier.width(qtyWidth).padding(horizontal = 8.dp, vertical = 10.dp),
+                        modifier = Modifier.width(qtyWidth).padding(horizontal = 8.dp, vertical = 12.dp),
                         textAlign = TextAlign.End,
                     )
-                    VerticalDivider(color = cellDividerColor, modifier = Modifier.fillMaxHeight())
+                    VerticalDivider(color = headerDividerColor, modifier = Modifier.fillMaxHeight())
                     TableHeaderCell(
                         text = "Total",
-                        modifier = Modifier.width(totalWidth).padding(horizontal = 8.dp, vertical = 10.dp),
+                        modifier = Modifier.width(totalWidth).padding(horizontal = 8.dp, vertical = 12.dp),
                         textAlign = TextAlign.End,
                     )
-                    VerticalDivider(color = cellDividerColor, modifier = Modifier.fillMaxHeight())
+                    VerticalDivider(color = headerDividerColor, modifier = Modifier.fillMaxHeight())
                     TableHeaderCell(
                         text = "Keterangan",
-                        modifier = Modifier.width(noteWidth).padding(horizontal = 8.dp, vertical = 10.dp),
+                        modifier = Modifier.width(noteWidth).padding(horizontal = 8.dp, vertical = 12.dp),
                         textAlign = TextAlign.Start,
                     )
-                    VerticalDivider(color = cellDividerColor, modifier = Modifier.fillMaxHeight())
+                    VerticalDivider(color = headerDividerColor, modifier = Modifier.fillMaxHeight())
                     Spacer(Modifier.width(actionWidth))
                 }
 
@@ -1243,17 +1243,28 @@ private fun SalesTableCard(
                                     .heightIn(min = 48.dp)
                                     .testTag("add_expense_button"),
                             ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Add,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                                Spacer(Modifier.width(2.dp))
-                                Text(
-                                    text = "Tambah",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    maxLines = 1,
-                                )
+                                Tactile3dPillBadge(
+                                    tone = VividTone.CORAL,
+                                    shape = RoundedCornerShape(10.dp),
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Add,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(15.dp),
+                                        )
+                                        Spacer(Modifier.width(2.dp))
+                                        Text(
+                                            text = "Tambah",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
                             }
                         }
                     },
@@ -1393,11 +1404,7 @@ private fun TableHeaderCell(
         text = text,
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Bold,
-        color = if (isDarkAppTheme()) {
-            MaterialTheme.colorScheme.onSurface
-        } else {
-            MaterialTheme.colorScheme.onPrimaryContainer
-        },
+        color = Color.White,
         textAlign = textAlign,
         maxLines = 1,
         softWrap = false,
